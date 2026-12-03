@@ -1,0 +1,243 @@
+# Counter Buddy: Team Execution Plan
+
+Dec 3, 2026 · @Ashendra de Silva
+
+Four people build Counter Buddy in seven days: Sonal leads voice and the AI core, Dilsha the interface, Kaveen content and testing, and Ashendra coordination, the Decode and Gazette endpoints, and the final submission on Thu 10 Dec.
+
+## 1. The project
+
+**Counter Buddy** is a voice-first pocket Aiya/Akka for Sri Lankan government counters, entered in AI Kasthiram (GDG DevFest Sri Lanka 2026) under Track 1, Government Digitalisation. It prepares a citizen before they stand in the queue.
+
+- **Rehearse the Counter:** a strict clerk and a friendly coach, in Sinhala, Tamil or Singlish, using only verified rules.
+- **Scan Before You Go:** checks the documents against each other for name mismatches, missing signatures and blurry copies.
+- **Counter Pass:** a cached checklist screen that works with no signal.
+- **Decode Official Letters:** a letter photo becomes a three-point action card, read aloud.
+- **Gazette Radar:** a skills profile is matched to jobs and notices from a real Gazette.
+
+**The super app idea:** the demo shows one service in depth. Every service is a Service Pack (a JSON file of verified rules), so adding a service later means adding a file, not changing code.
+
+**Priority tiers:** Must = Service Pack, Scan, Rehearse, Counter Pass. Should = Decode, Gazette Radar. Optional = Google ADK, Cloud Run. If we fall behind, cut from the bottom and never cut the Must tier.
+
+## 2. Team and roles
+
+| Person | Role | Owns |
+| --- | --- | --- |
+| Ashendra | Lead and hands-on | Registration, credits, Antigravity proof, gates, integration, Decode and Gazette Matcher endpoints, README, submission, video direction |
+| Sonal | Voice and AI core | Live API test, Service Pack loader, Scan, Rehearse (voice and fallback), report, privacy masking, evaluation runner |
+| Dilsha | Interface and supporting features | Trilingual UI, camera upload, Counter Pass, Decode and Gazette screens, diagram export |
+| Kaveen | Content and quality | Verified Service Pack, fake test documents, test scripts, Gazette notice sheet, daily test log, evaluation report, video editing |
+
+Sonal and Dilsha are building skills as they go: Sonal on the Live API and Gemini vision, Dilsha on Next.js with Antigravity and Sonal's reviews. Kaveen's deliverables are measurable and dated like everyone else's.
+
+## 3. Schedule at a glance
+
+Times are Sri Lanka local time and are targets for finishing.
+
+| Day | Goal | Gate or decision |
+| --- | --- | --- |
+| Thu 3 Dec | Team registered, credits claimed, repo and Antigravity ready, voice and vision tests run, demo service chosen | Service chosen by 11 PM |
+| Fri 4 Dec | Backend skeleton, Service Pack v1, Scan v1, UI shell, Decode endpoint | Gate 1 at noon: Live voice or push-to-talk fallback |
+| Sat 5 Dec | Rehearse in text then voice, camera upload, test documents and scripts, Gazette sheet | Everyone locked on the portal before 11:59 PM |
+| Sun 6 Dec | Counter Pass, Decode screen, Gazette matcher and screen, privacy masking, rehearse report | None |
+| Mon 7 Dec | Integration, credits and proofs, evaluation runner and first run | Gate 2 at 9 PM: feature freeze |
+| Tue 8 Dec | Fix the top five bugs, native-speaker review, final numbers, phone test | None |
+| Wed 9 Dec | README, diagram PNG, record and edit the video, draft the submission answers | None |
+| Thu 10 Dec | Repo check and submit | Submit by 3 PM (deadline 11:59 PM) |
+
+## 4. Tasks and deadlines by person
+
+Tick each task when it meets its done-when test.
+
+### Ashendra
+
+- [ ] Thu 3 Dec, 10 PM: register all four members on hack.devfest.lk
+- [ ] Thu 3 Dec, 10 PM: claim the Gemini credits and save the proof screenshot
+- [ ] Thu 3 Dec, 10 PM: create the repo (layout in 5.2), open it in Google Antigravity, save the screenshot
+- [ ] Thu 3 Dec, 11 PM: choose the demo service and its official source, agreed with Kaveen
+- [ ] Fri 4 Dec, 10 AM: fix the API contract (5.3) with Sonal, no open questions
+- [ ] Fri 4 Dec, 12 PM: Gate 1 decision, written into this doc
+- [ ] Fri 4 Dec, 9 PM: Decode endpoint, correct on 3 sample letters
+- [ ] Sat 5 Dec, 6 PM: confirm all four are locked on the portal (hard deadline 11:59 PM)
+- [ ] Sat 5 Dec, 9 PM: convert Kaveen's Gazette sheet to gazette-notices.json (JSON validates)
+- [ ] Sun 6 Dec, 2 PM: Gazette Matcher endpoint, ranked matches with closing dates and page references
+- [ ] Mon 7 Dec, 12 PM: confirm credits claimed (window ends 7 Dec) and the Antigravity screenshot saved
+- [ ] Mon 7 Dec, 3 PM: a Gazette result opens Rehearse Application, with Dilsha
+- [ ] Mon 7 Dec, 9 PM: Gate 2, feature freeze
+- [ ] Tue 8 Dec, 3 PM: help fix the top five bugs
+- [ ] Wed 9 Dec, 12 PM: README and how-you-built-it draft, listing every AI tool used
+- [ ] Wed 9 Dec, 6 PM: direct the demo recording
+- [ ] Wed 9 Dec, 9 PM: draft the submission template answers
+- [ ] Thu 10 Dec, 3 PM: submit and save the confirmation
+
+Ongoing: run the daily standup and read Kaveen's test log each evening.
+
+### Sonal
+
+- [ ] Thu 3 Dec, 10 PM: Live API voice test in Sinhala, Tamil and Singlish (report the model name, what works per language, and the response delay)
+- [ ] Fri 4 Dec, 10 AM: fix the API contract (5.3) with Ashendra
+- [ ] Fri 4 Dec, 12 PM: input to Gate 1 (Live voice or fallback)
+- [ ] Fri 4 Dec, 3 PM: backend skeleton, Service Pack loader, GET /api/packs returning a draft pack
+- [ ] Fri 4 Dec, 10 PM: Scan endpoint v1 (catches the planted defects in the 5 quick samples)
+- [ ] Sat 5 Dec, 1 PM: Rehearse logic in text, clerk and coach (raises the planted rejection reasons)
+- [ ] Sat 5 Dec, 10 PM: Rehearse by voice, Live or fallback (a spoken conversation works end to end)
+- [ ] Sun 6 Dec, 6 PM: rehearse report endpoint (returns a rejection list from a transcript)
+- [ ] Sun 6 Dec, 6 PM: privacy masking in logs and previews (a test shows a masked NIC in the log)
+- [ ] Mon 7 Dec, 3 PM: evaluation runner script (run\_eval.py prints the catch rate)
+- [ ] Tue 8 Dec, 3 PM: fix the top bugs
+- [ ] Thu 10 Dec, 12 PM: repo check: public, no secrets, no real personal data
+
+Ongoing: review every backend merge, and keep the push-to-talk fallback working at all times.
+
+### Dilsha
+
+- [ ] Thu 3 Dec, 10 PM: install Node and Python and run a hello-world frontend and backend
+- [ ] Fri 4 Dec, 8 PM: UI shell with the Sinhala, Tamil and English toggle and large buttons (runs on a phone browser with mock data)
+- [ ] Sat 5 Dec, 6 PM: camera upload wired to /api/scan (a phone photo returns the issues list; use mocks until the endpoint is live)
+- [ ] Sun 6 Dec, 4 PM: Counter Pass offline screen (loads in airplane mode)
+- [ ] Sun 6 Dec, 6 PM: Decode screen (photo to action card, read aloud)
+- [ ] Sun 6 Dec, 9 PM: Gazette Radar screen (profile in, matches out)
+- [ ] Mon 7 Dec, 3 PM: a Gazette result opens Rehearse Application, with Ashendra
+- [ ] Tue 8 Dec, 3 PM: fix the top bugs
+- [ ] Wed 9 Dec, 12 PM: clean architecture diagram as a PNG in docs/
+- [ ] Wed 9 Dec, 6 PM: operate the screen during the demo recording
+
+Ongoing: ask Sonal for a review before merging, and use Antigravity for part of the work.
+
+### Kaveen
+
+- [ ] Thu 3 Dec, 10 PM: 5 quick fake documents marked SAMPLE for the vision test, saved in samples/
+- [ ] Thu 3 Dec, 11 PM: help Ashendra choose the demo service and confirm its official source
+- [ ] Fri 4 Dec, 6 PM: Service Pack v1 with sources (all fields filled or marked null; Ashendra has reviewed it)
+- [ ] Sat 5 Dec, 12 PM: Gazette notice sheet of about 10 notices (title, department, qualifications, district, closing date, page number)
+- [ ] Sat 5 Dec, 3 PM: 10 fake document sets with planted defects (missing signature, name mismatch, blurry copy, expired date) plus a list of the defects
+- [ ] Sat 5 Dec, 6 PM: 10 voice or text scripts in Sinhala, Tamil and Singlish, and 2 to 3 native-speaker reviewers lined up
+- [ ] Mon 7 Dec, 6 PM: first evaluation run, numbers recorded
+- [ ] Tue 8 Dec, 3 PM: native-speaker review sessions, ratings recorded
+- [ ] Tue 8 Dec, 6 PM: final evaluation results, one page of real figures
+- [ ] Tue 8 Dec, 8 PM: test on a real phone and in airplane mode, pass or fail list shared
+- [ ] Wed 9 Dec, 6 PM: operate the phone during the demo recording
+- [ ] Wed 9 Dec, 9 PM: edit the video and add English subtitles (under 3:00)
+
+Daily from Fri 4 Dec to Tue 8 Dec, by 9 PM: test the latest build and log bugs by severity in the shared sheet.
+
+## 5. Technical specification
+
+The stack is TypeScript on the front, Python on the back, and JSON files for all data, so there is no database to set up.
+
+### 5.1 Languages and tools
+
+| Layer | Choice | Notes |
+| --- | --- | --- |
+| Frontend | TypeScript, Next.js (React), Tailwind CSS | Mobile-first PWA; service worker for the offline Counter Pass |
+| Audio in the browser | Web Audio API with an AudioWorklet | Capture mic as 16 kHz 16-bit PCM; play back 24 kHz PCM |
+| Backend | Python 3.11+, FastAPI, Uvicorn, Pydantic | Pydantic models define every JSON schema |
+| AI SDK | Google GenAI SDK (google-genai) | Live API for voice; standard API for vision, JSON and text |
+| Data | JSON files in the repo | Service Packs and the Gazette notices file |
+| Fonts | Noto Sans Sinhala and Noto Sans Tamil, self-hosted | Do not rely on system fonts on phones |
+| Source control | Git and GitHub (public repo) | Antigravity used for part of the build, with screenshot proof |
+| Config | .env file, never committed; .env.example committed | The backend holds the API key; the browser never sees it |
+| Hosting | Run locally for the demo; Docker and Cloud Run only if time allows | The demo video is the proof of a working prototype |
+
+### 5.2 Repository layout
+
+```
+counter-buddy/
+  frontend/        Next.js app (pages, components, service worker)
+  backend/
+    app/main.py    FastAPI app and routes
+    app/agents/    rehearse.py, scan.py, decode.py, gazette.py
+    app/privacy.py NIC and address masking for logs
+    app/schemas.py Pydantic models
+  packs/           dmt-vehicle-transfer.json, gazette-notices.json
+  samples/         fake documents, all marked SAMPLE
+  eval/            cases.csv and run_eval.py
+  docs/            architecture diagram, screenshots
+  .env.example
+  README.md
+```
+
+### 5.3 API contract
+
+Fix this on Friday morning so the frontend and backend can be built in parallel. Dilsha builds against mock responses until each endpoint is live.
+
+| Endpoint | Input | Output | Owner |
+| --- | --- | --- | --- |
+| GET /api/packs/{id} | pack id | the Service Pack JSON | Sonal |
+| POST /api/scan | 2 to 4 images, pack id, language | issues list (type, document, message) and a spoken summary | Sonal |
+| WS /ws/rehearse | pack id, mode (clerk or coach), language, audio stream | audio and transcript stream | Sonal |
+| POST /api/rehearse/turn | text or audio, session id | reply text (and audio): the push-to-talk fallback | Sonal |
+| POST /api/rehearse/report | transcript, pack id | what would be rejected, what to bring or say | Sonal |
+| POST /api/decode | letter image, language | what it is, what to do, deadline, spoken text | Ashendra |
+| POST /api/gazette/match | profile text, language | ranked matches with reason, closing date, page reference | Ashendra |
+
+### 5.4 Rules for the AI calls
+
+- The Live API cannot return structured JSON. Use it only for the voice conversation; produce the report and all structured results with the standard API.
+- Every system prompt demands spoken, everyday Sinhala or Tamil (not textbook language) and accepts code-mixed Singlish and Tanglish.
+- The clerk and the checker may only use content from the Service Pack. Anything missing becomes: please confirm at the information counter.
+- Scan returns a fixed schema: name\_match, nic\_match, signature\_present, image\_clarity, expired\_or\_missing, and a plain-language message for each issue.
+- Mask NIC numbers in all logs (old format is nine digits and a letter, new format is twelve digits). Never write images or audio to disk.
+- Use the Live model your key can actually access, confirmed on Thursday night, and write its name in the README.
+
+### 5.5 Service Pack format
+
+One JSON file per service. Fields: id; titles in en, si and ta; source\_url; last\_verified; required\_documents (each with its checks); common\_rejection\_reasons; clerk\_questions in order; coach\_tips; and any unverified field left as null. Kaveen fills it from the official source and Ashendra reviews it before Sonal's loader depends on it.
+
+## 6. Architecture
+
+The app talks to one backend through a privacy layer. The backend has four agents that call Gemini, and every answer is grounded in the Service Pack files.
+
+&#91;embedded content: architecture · app, privacy layer, four agents, Service Packs\]
+
+## 7. Working agreements
+
+- **Daily standup:** 15 minutes at a fixed evening time (suggest 8:30 PM, before Kaveen's 9 PM log): what is done, what is next, what is blocked.
+- **Blocked for more than two hours:** tell Ashendra immediately.
+- **Main always runs:** only merge work that starts and demos. Use personal branches (feature/name-task). Sonal reviews backend merges and Ashendra reviews the rest.
+- **Small commits, daily merges:** push at least once a day.
+- **No secrets in the repo:** keys live in .env only. Check before every push.
+- **Fake data only:** every sample document is marked SAMPLE with invented names and numbers.
+- **Definition of done:** the done-when test is met and Kaveen has tested it on a phone.
+- **Log every AI tool used:** keep a running list for the README, because the submission asks for it.
+- **Scope changes:** only Ashendra adds or cuts a feature, and only at Gate 1 or Gate 2.
+- **Cut order if behind:** Cloud Run, then ADK, then Gazette Radar polish, then Decode.
+
+## 8. Risks and fallbacks
+
+| Risk | Fallback |
+| --- | --- |
+| Sinhala voice is weak in the Live API | Push-to-talk path with the standard APIs; use Live only for the language where it works |
+| Live API setup eats too much time | Build the text version of Rehearse first so voice is only a layer on top |
+| Scan misses handwriting | Demo with printed documents; treat handwriting as a stretch goal |
+| Wrong government rules | Rules come only from the Service Pack; anything missing says confirm at the counter |
+| Gazette PDFs are messy | Use the pre-processed JSON from Kaveen's sheet, not live parsing |
+| Demo fails on camera | Record in segments, two takes each, with a prepared starting state |
+| Too much depends on Sonal | Dilsha builds on mocks, Ashendra owns two endpoints, push-to-talk is built first |
+
+## 9. Demo video (target 2:45, hard limit 3:00)
+
+1. **0:00 to 0:25, hook:** a person sent away from a counter, then the one-line pitch.
+2. **0:25 to 1:10, Rehearse:** the strict clerk catches a missing document; the coach explains the fix.
+3. **1:10 to 1:50, Scan and Decode:** a name mismatch caught aloud, then a letter turned into a three-point card.
+4. **1:50 to 2:15, Gazette and Counter Pass:** a skills query returns a real notice with its page reference; the Counter Pass loads in airplane mode.
+5. **2:15 to 2:45, close:** the architecture, the privacy approach, our test results in one sentence, and next steps.
+
+## 10. Submission checklist
+
+- Public GitHub repo with a clear README and no secrets or real personal data.
+- Demo video under three minutes with English subtitles.
+- Architecture diagram image.
+- Gemini credits proof and Antigravity screenshot.
+- How-you-built-it section listing every AI coding tool used.
+- Honest Responsible AI section: nothing stored, logs and previews masked, images sent to the Gemini API for processing, readiness coach and not an official decision.
+- Every template field filled with short, specific, evidence-backed answers.
+
+## 11. Verify before relying on it
+
+These came from AI-generated summaries or documentation and need checking against official pages:
+
+- Scoring weights, bonus-point rules and template fields (read the official rules page).
+- Which Live model your key can use, and real Sinhala voice quality.
+- The official requirements and form names for the chosen service.
+- Where and how current Gazettes can be downloaded.
+- The credit-claim window and limits on the dashboard.
