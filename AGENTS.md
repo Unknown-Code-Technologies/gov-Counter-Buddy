@@ -29,7 +29,7 @@ These rules apply to **all four teammates** (Ashendra, Sonal, Dilsha, Kaveen) wo
 
 ## 4. Non-Negotiable Technical & Responsible AI Rules
 
-- **No secrets in git:** API keys live only in `.env` (never committed). The browser/frontend must never receive `GEMINI_API_KEY`.
+- **No secrets in git:** API keys and Google Cloud credentials/service-account JSON files live only in `.env` or local credential paths outside git (never committed). The browser/frontend must never receive `GEMINI_API_KEY` or GCP credentials.
 - **Fake data only:** Every sample document in `samples/` and every demo artifact must use invented names/numbers and be visibly marked `SAMPLE`. Never commit real NICs, certificates, or personal data.
 - **Strict Service Pack grounding:** The clerk and checker may ONLY use content from the verified Service Pack JSON. Any missing or unverified field stays `null` and maps to *"please confirm at the information counter"*.
 - **Gemini API split:** The Live API cannot return structured JSON — use it ONLY for voice conversation. Use the standard Gemini API for Scan, Decode, Gazette matching, and Rehearse end-of-session reports.

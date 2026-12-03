@@ -50,7 +50,10 @@ gov-buddy/
   ```bash
   cp .env.example .env
   ```
-  Fill in `GEMINI_API_KEY` and the confirmed model names in `.env`. **Never commit `.env`**, and **never place API keys in `NEXT_PUBLIC_*` variables**—only the Python backend may hold or use `GEMINI_API_KEY`.
+  Configure either authentication path in `.env`:
+  - **Google Cloud / Vertex AI:** Enable the Vertex AI API (`aiplatform.googleapis.com`) in your Google Cloud project, run `gcloud auth application-default login` locally, and set `GOOGLE_GENAI_USE_VERTEXAI=true`, `GOOGLE_CLOUD_PROJECT`, and `GOOGLE_CLOUD_LOCATION` in `.env`.
+  - **Gemini Developer API (AI Studio) fallback:** Set `GOOGLE_GENAI_USE_VERTEXAI=false` and fill in `GEMINI_API_KEY`.
+  Fill in the confirmed `GEMINI_MODEL` and `GEMINI_LIVE_MODEL` names once verified. **Never commit `.env` or any Google Cloud service-account JSON key**, and **never place API keys or credentials in `NEXT_PUBLIC_*` variables**—only the Python backend may hold or use them.
 
 ## Git & Collaboration Workflow
 

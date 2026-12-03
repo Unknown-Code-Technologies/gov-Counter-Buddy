@@ -37,4 +37,5 @@
 - [ ] **Shared error response shape:** Confirm standard JSON error envelope (e.g., `{"error": {"code": "...", "message": "..."}}`) across all endpoints.
 - [ ] **Audio format & push-to-talk encoding:** Confirm multipart file vs. base64 audio payload for `POST /api/rehearse/turn` and whether spoken summaries in `/api/scan` and `/api/decode` return text-for-TTS or audio bytes.
 - [ ] **Exact mock JSON payloads for Dilsha:** Freeze sample request/response fixtures for all 7 endpoints so frontend and backend build in parallel cleanly.
+- [ ] **Active Gemini auth & billing mode:** Lock whether the team is running on **Vertex AI** (`GOOGLE_GENAI_USE_VERTEXAI=true`) or **AI Studio** (`GEMINI_API_KEY`) once the temporary Google Builders Hub credit status is confirmed.
 - [ ] **Confirmed Gemini model names:** Record the verified standard model and Live model names from Sonal's Thu 3 Dec API spike (and update `.env.example` / `README.md` if needed).

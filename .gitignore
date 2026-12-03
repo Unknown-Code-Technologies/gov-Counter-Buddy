@@ -4,6 +4,10 @@
 .env.*.local
 *.pem
 *.key
+service-account*.json
+*credentials*.json
+gcp-key*.json
+adc.json
 !.env.example
 
 # Python
