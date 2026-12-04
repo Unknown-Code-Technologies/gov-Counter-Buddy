@@ -44,17 +44,23 @@ Times are Sri Lanka local time and are targets for finishing.
 | Wed 9 Dec | README, diagram PNG, record and edit the video, draft the submission answers | None |
 | Thu 10 Dec | Repo check and submit | Submit by 3 PM (deadline 11:59 PM) |
 
+### Decision & Gate Log
+
+- **Demo Service (Locked Fri 4 Dec by Ashendra, aligned with Kaveen's `samples/`):** `dmt-vehicle-transfer` — **Vehicle Ownership Transfer (Department of Motor Traffic — DMT)**. Primary official source: `https://dmt.gov.lk` (plus official DS MTA 6/8 PDF references: `http://ruwanwella.ds.gov.lk/images/2022/pdf/mta6mta8.pdf` and `http://www.maho.ds.gov.lk/images/PDF/DownloadApplication2026/MortorVehicl/MTA6CC1.pdf`). Kaveen to verify the exact transfer checklist and deep page URL on `dmt.gov.lk` when authoring `packs/dmt-vehicle-transfer.json` (due Fri 6:00 PM), leaving any unconfirmed fee or counter number as `null`.
+- **Gate 1 (Fri 4 Dec, 12:00 PM):** Pending Sonal's Live API voice spike results.
+- **Gate 2 (Mon 7 Dec, 9:00 PM):** Pending feature freeze.
+
 ## 4. Tasks and deadlines by person
 
 Tick each task when it meets its done-when test.
 
 ### Ashendra
 
-- [-] Thu 3 Dec, 10 PM: register all four members on hack.devfest.lk
-- [-] Thu 3 Dec, 10 PM: claim the Gemini credits and save the proof screenshot
-- [ ] Thu 3 Dec, 10 PM: create the repo (layout in 5.2), open it in Google Antigravity, save the screenshot
-- [ ] Thu 3 Dec, 11 PM: choose the demo service and its official source, agreed with Kaveen
-- [ ] Fri 4 Dec, 10 AM: fix the API contract (5.3) with Sonal, no open questions
+- [x] Thu 3 Dec, 10 PM: register all four members on hack.devfest.lk
+- [x] Thu 3 Dec, 10 PM: claim the Gemini credits and save the proof screenshot
+- [x] Thu 3 Dec, 10 PM: create the repo (layout in 5.2), open it in Google Antigravity, save the screenshot
+- [x] Thu 3 Dec, 11 PM: choose the demo service and its official source, agreed with Kaveen *(locked: `dmt-vehicle-transfer` via `https://dmt.gov.lk`; Kaveen to verify deep URL in Service Pack v1)*
+- [x] Fri 4 Dec, 10 AM: fix the API contract (5.3) with Sonal, no open questions
 - [ ] Fri 4 Dec, 12 PM: Gate 1 decision, written into this doc
 - [ ] Fri 4 Dec, 9 PM: Decode endpoint, correct on 3 sample letters
 - [ ] Sat 5 Dec, 6 PM: confirm all four are locked on the portal (hard deadline 11:59 PM)

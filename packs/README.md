@@ -2,6 +2,15 @@
 
 All government rules and Gazette notices live here as verified JSON files so adding a service requires adding data, not changing code.
 
+## Locked Demo Service (Fri 4 Dec)
+
+- **Service ID & File:** `dmt-vehicle-transfer` → `packs/dmt-vehicle-transfer.json` (**Vehicle Ownership Transfer — Department of Motor Traffic**)
+- **Starting Official References (verified `200 OK`):**
+  - Department of Motor Traffic portal: `https://dmt.gov.lk` *(open in browser to capture the exact Transfer of Ownership sub-page URL for `source_url`)*
+  - Official Divisional Secretariat MTA 6 / MTA 8 form PDFs:
+    - `http://ruwanwella.ds.gov.lk/images/2022/pdf/mta6mta8.pdf`
+    - `http://www.maho.ds.gov.lk/images/PDF/DownloadApplication2026/MortorVehicl/MTA6CC1.pdf`
+
 ## Ownership
 
 - **Kaveen:** Authors Service Pack v1 from official government sources (`<service-id>.json`, e.g. `dmt-vehicle-transfer.json`) and compiles the Gazette notice sheet.

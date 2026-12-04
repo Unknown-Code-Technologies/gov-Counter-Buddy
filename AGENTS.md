@@ -39,6 +39,7 @@ These rules apply to **all four teammates** (Ashendra, Sonal, Dilsha, Kaveen) wo
 
 ## 5. Git & Collaboration Workflow
 
+- **Fetch first (mandatory):** Before editing files, creating branches, or assessing repo status, always run `git fetch origin` and check whether your local branch is behind `origin/main` so you never work on stale code or miss a teammate's push.
 - **`main` always runs:** Only merge code that starts and demos cleanly.
 - **Branches:** Work on personal branches named `feature/<name>-<task>` (e.g., `feature/sonal-scan-v1`, `feature/dilsha-ui-shell`).
 - **Reviews & commits:** Make small commits and push/merge daily. **Sonal** reviews backend merges; **Ashendra** reviews everything else.
