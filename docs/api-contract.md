@@ -46,7 +46,9 @@ Standard error codes: `INVALID_PACK_ID`, `INVALID_LANGUAGE`, `INVALID_IMAGE_COUN
 
 ### 4.1 `GET /api/packs/{pack_id}` — Owner: Sonal
 
-Returns the verified Service Pack JSON (Section 5.5). Any unverified field is `null` and displayed as *"Please confirm at the information counter"*.
+Returns the verified Service Pack JSON (Section 5.5 + Counter Pass `counter_steps` & `key_phrases`). Any unverified field is `null` and displayed as *"Please confirm at the information counter"*.
+
+*(Note: `"https://dmt.gov.lk"` below is a placeholder until Kaveen confirms the exact official transfer page URL in Service Pack v1.)*
 
 **Mock Response (`200 OK`):**
 ```json
@@ -57,7 +59,7 @@ Returns the verified Service Pack JSON (Section 5.5). Any unverified field is `n
     "si": "වාහන හිමිකම් පැවරීම (මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තුව)",
     "ta": "வாகன உரிமை மாற்றம் (மோட்டார் போக்குவரத்துத் திணைக்களம்)"
   },
-  "source_url": "https://dmt.gov.lk/index.php?option=com_content&view=article&id=48&Itemid=165&lang=en",
+  "source_url": "https://dmt.gov.lk",
   "last_verified": "2026-12-04",
   "required_documents": [
     {
@@ -81,6 +83,25 @@ Returns the verified Service Pack JSON (Section 5.5). Any unverified field is `n
       "checks": ["not_expired", "legible"]
     }
   ],
+  "counter_steps": [
+    "Verify Form MTA 6 is signed by both parties and attested before queuing.",
+    "Collect a queue token and ask at the information counter if unsure of the counter number.",
+    "Present your attested transfer form, NIC copies, and supporting vehicle documents together."
+  ],
+  "key_phrases": {
+    "en": [
+      "Good morning, I am here to submit a vehicle ownership transfer.",
+      "Could you please confirm which counter handles MTA 6 submissions?"
+    ],
+    "si": [
+      "ආයුබෝවන්, මම වාහන අයිතිය මාරු කිරීමේ අයදුම්පත භාර දෙන්න ආවේ.",
+      "කරුණාකරලා MTA 6 භාර දෙන කවුන්ටරය කොහෙද කියලා කියන්න පුළුවන්ද?"
+    ],
+    "ta": [
+      "வணக்கம், வாகன உரிமை மாற்ற விண்ணப்பத்தை சமர்ப்பிக்க வந்துள்ளேன்.",
+      "MTA 6 படிவத்தை எந்த கவுண்டரில் சமர்ப்பிக்க வேண்டும் எனக் கூற முடியுமா?"
+    ]
+  },
   "common_rejection_reasons": [
     "Form MTA 6 missing seller or buyer signature",
     "Form MTA 6 missing Grama Niladhari or JP attestation seal",
@@ -108,6 +129,7 @@ Returns the verified Service Pack JSON (Section 5.5). Any unverified field is `n
   - `pack_id` (string, e.g. `"dmt-vehicle-transfer"`)
   - `language` (`"en" | "si" | "ta"`)
   - `files` (2 to 4 image files)
+- **`overall_status` enum:** `"ready" | "fix_before_you_go"`
 - **Issue `type` enum (fixed):** `"name_match" | "nic_match" | "signature_present" | "image_clarity" | "expired_or_missing"`
 - **Severity enum:** `"blocking" | "warning"`
 
@@ -128,11 +150,11 @@ Returns the verified Service Pack JSON (Section 5.5). Any unverified field is `n
       "type": "name_match",
       "severity": "warning",
       "document": "NIC vs Form MTA 6",
-      "message": "NIC number 1995****5678 matches, and K. A. Nimal Perera matches across the uploaded pages."
+      "message": "Possible spelling difference detected: 'Perera' on the NIC appears as 'Parera' on the transfer form. Double-check before submitting."
     }
   ],
-  "spoken_summary": "Stop before you leave home. Your Form MTA 6 is missing both signatures and the Grama Niladhari attestation seal.",
-  "source_url": "https://dmt.gov.lk/index.php?option=com_content&view=article&id=48&Itemid=165&lang=en",
+  "spoken_summary": "Stop before you leave home. Your Form MTA 6 is missing signatures and attestation, and there is a possible Perera versus Parera spelling difference.",
+  "source_url": "https://dmt.gov.lk",
   "last_verified": "2026-12-04",
   "disclaimer": "Readiness check only, not an official government decision. Please confirm edge cases at the information counter."
 }
@@ -166,6 +188,9 @@ Returns the verified Service Pack JSON (Section 5.5). Any unverified field is `n
   - `language` (`"en" | "si" | "ta"`)
   - `user_text` (string, optional if `audio` is provided)
   - `audio` (file, optional audio clip if `user_text` is empty)
+- **Response fields:**
+  - `audio_base64` (`string | null`), `audio_mime_type` (`string | null`)
+  - `suggested_action` enum: `"continue" | "switch_to_coach" | "finish_and_report"`
 
 **Mock Response (`200 OK`):**
 ```json
@@ -186,6 +211,7 @@ Returns the verified Service Pack JSON (Section 5.5). Any unverified field is `n
 
 ### 4.5 `POST /api/rehearse/report` — Owner: Sonal
 
+- **`readiness` enum:** `"ready" | "needs_fixes" | "not_ready"`
 - **Request (`application/json`):**
 ```json
 {
@@ -216,7 +242,7 @@ Returns the verified Service Pack JSON (Section 5.5). Any unverified field is `n
     "Good morning, here is my attested Form MTA 6 along with my NIC copy and current revenue licence for ownership transfer."
   ],
   "spoken_summary": "You would have been turned away because Form MTA 6 is not attested. Get your Grama Niladhari or JP seal before visiting the counter.",
-  "source_url": "https://dmt.gov.lk/index.php?option=com_content&view=article&id=48&Itemid=165&lang=en",
+  "source_url": "https://dmt.gov.lk",
   "last_verified": "2026-12-04"
 }
 ```
@@ -228,6 +254,9 @@ Returns the verified Service Pack JSON (Section 5.5). Any unverified field is `n
 - **Request (`multipart/form-data`):**
   - `file` (1 official letter image)
   - `language` (`"en" | "si" | "ta"`)
+- **Nullability & required fields:**
+  - `deadline` (`string | null`) and `reference_number` (`string | null`) — set to `null` if not printed on the letter (never invent a date or reference).
+  - `verification_note` (`string`, always required) — reminds the user to verify dates and amounts against the original letter.
 
 **Mock Response (`200 OK`):**
 ```json
@@ -246,6 +275,8 @@ Returns the verified Service Pack JSON (Section 5.5). Any unverified field is `n
 
 ### 4.7 `POST /api/gazette/match` — Owner: Ashendra
 
+- **Request rules:** `max_results` defaults to `5` (valid range `1..10`).
+- **Empty-match behavior:** `matches` may be `[]` when no notice in `packs/gazette-notices.json` fits the profile, paired with a helpful `spoken_summary`.
 - **Request (`application/json`):**
 ```json
 {
