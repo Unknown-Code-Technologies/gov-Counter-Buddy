@@ -43,3 +43,12 @@ These rules apply to **all four teammates** (Ashendra, Sonal, Dilsha, Kaveen) wo
 - **Branches:** Work on personal branches named `feature/<name>-<task>` (e.g., `feature/sonal-scan-v1`, `feature/dilsha-ui-shell`).
 - **Reviews & commits:** Make small commits and push/merge daily. **Sonal** reviews backend merges; **Ashendra** reviews everything else.
 - **AI tool log:** Whenever an AI tool or model is used on the project, add a row to `docs/ai-tools-log.md` for the submission's "How you built it" section.
+
+## 6. Proof Screenshots & Documentation Hygiene
+
+- **Organized folders & naming:** Never drop loose screenshots directly into `docs/screenshots/`. Use lowercase `YYYY-MM-DD_<teammate>_<type>.png` filenames inside the matching subfolder:
+  - `docs/screenshots/credits/` → `YYYY-MM-DD_<teammate>_credits.png`
+  - `docs/screenshots/antigravity/` → `YYYY-MM-DD_<teammate>_antigravity.png`
+  - `docs/screenshots/submission/` → `2026-12-10_submission_confirmation.png`
+- **Index sync:** Whenever you add or rename a proof screenshot, update `docs/screenshots/README.md` (and `docs/README.md` when adding a new top-level file in `docs/`).
+- **Secret safety:** Never commit or save screenshots that expose `.env`, API keys (`AIza...`, `AQ....`), tokens, or personal credentials.

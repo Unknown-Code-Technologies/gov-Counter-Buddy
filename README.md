@@ -72,6 +72,8 @@ gov-buddy/
 ## Key Project Docs
 
 - [AGENTS.md](AGENTS.md) — Shared rules and strict teammate lane boundaries for AI assistants
+- [docs/README.md](docs/README.md) — Central documentation index (plans, contracts, logs, and architecture assets)
 - [docs/Team Execution Plan.md](docs/Team%20Execution%20Plan.md) — Full 7-day schedule, tasks, gates, and technical spec
-- [docs/api-contract.md](docs/api-contract.md) — Draft API contract (to be locked by Ashendra & Sonal on Fri 4 Dec, 10:00 AM)
+- [docs/api-contract.md](docs/api-contract.md) — API contract (v1 Proposed Lock) and mock JSON payloads
 - [docs/ai-tools-log.md](docs/ai-tools-log.md) — Running log of AI coding tools used
+- [docs/screenshots/README.md](docs/screenshots/README.md) — Organized proof screenshots (`credits/`, `antigravity/`, `submission/`)

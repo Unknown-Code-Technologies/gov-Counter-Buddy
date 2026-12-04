@@ -50,8 +50,8 @@ Tick each task when it meets its done-when test.
 
 ### Ashendra
 
-- [ ] Thu 3 Dec, 10 PM: register all four members on hack.devfest.lk
-- [ ] Thu 3 Dec, 10 PM: claim the Gemini credits and save the proof screenshot
+- [-] Thu 3 Dec, 10 PM: register all four members on hack.devfest.lk
+- [-] Thu 3 Dec, 10 PM: claim the Gemini credits and save the proof screenshot
 - [ ] Thu 3 Dec, 10 PM: create the repo (layout in 5.2), open it in Google Antigravity, save the screenshot
 - [ ] Thu 3 Dec, 11 PM: choose the demo service and its official source, agreed with Kaveen
 - [ ] Fri 4 Dec, 10 AM: fix the API contract (5.3) with Sonal, no open questions
