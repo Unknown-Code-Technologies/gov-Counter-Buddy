@@ -1,0 +1,116 @@
+{
+  "gazette_issue": "SAMPLE-2026-11-27",
+  "source_file": "packs/gazette-notices-sheet.csv",
+  "notices": [
+    {
+      "notice_id": "GAZ-001",
+      "title": "Development Officer (Grade III) — Open Competitive Examination",
+      "department": "Ministry of Public Administration",
+      "notice_type": "job",
+      "qualifications": "Recognised university degree in any discipline; age 21-35; Sri Lankan citizen",
+      "district": "All Island",
+      "closing_date": "2026-12-30",
+      "page_reference": "Part I: Sec (IIA), Page 14",
+      "gazette_issue": "SAMPLE-2026-11-27"
+    },
+    {
+      "notice_id": "GAZ-002",
+      "title": "Technical Officer (Civil) — Grade III",
+      "department": "Department of Buildings (Western Province)",
+      "notice_type": "job",
+      "qualifications": "NCT (Civil) or NDT / HNDE in Civil Engineering; minimum 1 year experience",
+      "district": "Colombo / Gampaha / Kalutara",
+      "closing_date": "2026-12-28",
+      "page_reference": "Part I: Sec (IIA), Page 19",
+      "gazette_issue": "SAMPLE-2026-11-27"
+    },
+    {
+      "notice_id": "GAZ-003",
+      "title": "Information & Communication Technology Assistant (ICTA)",
+      "department": "Department of Motor Traffic",
+      "notice_type": "job",
+      "qualifications": "G.C.E. A/L with 3 passes plus NVQ Level 4 or Diploma in ICT (minimum 6 months)",
+      "district": "Colombo",
+      "closing_date": "2026-12-22",
+      "page_reference": "Part I: Sec (IIA), Page 23",
+      "gazette_issue": "SAMPLE-2026-11-27"
+    },
+    {
+      "notice_id": "GAZ-004",
+      "title": "Management Service Officer (MSO) — Limited & Open Recruitment",
+      "department": "Ministry of Finance",
+      "notice_type": "job",
+      "qualifications": "G.C.E. O/L (6 subjects with 4 credits including Sinhala/Tamil and Maths) and G.C.E. A/L (3 passes)",
+      "district": "All Island",
+      "closing_date": "2027-01-05",
+      "page_reference": "Part I: Sec (IIA), Page 27",
+      "gazette_issue": "SAMPLE-2026-11-27"
+    },
+    {
+      "notice_id": "GAZ-005",
+      "title": "Public Health Inspector (PHI) Trainee Recruitment",
+      "department": "Ministry of Health",
+      "notice_type": "job",
+      "qualifications": "G.C.E. A/L in Biological Science stream (3 passes in one sitting); age 18-30",
+      "district": "Kandy / Matale / Nuwara Eliya",
+      "closing_date": "2026-12-29",
+      "page_reference": "Part I: Sec (IIA), Page 31",
+      "gazette_issue": "SAMPLE-2026-11-27"
+    },
+    {
+      "notice_id": "GAZ-006",
+      "title": "Agricultural Research & Production Assistant",
+      "department": "Department of Agrarian Development",
+      "notice_type": "job",
+      "qualifications": "G.C.E. O/L with 6 passes and Diploma in Agriculture or NVQ Level 4 in Agriculture",
+      "district": "Kurunegala / Anuradhapura",
+      "closing_date": "2027-01-08",
+      "page_reference": "Part I: Sec (IIA), Page 35",
+      "gazette_issue": "SAMPLE-2026-11-27"
+    },
+    {
+      "notice_id": "GAZ-007",
+      "title": "Tamil & Sinhala Translator (Grade II)",
+      "department": "Department of Official Languages",
+      "notice_type": "job",
+      "qualifications": "University degree with Sinhala/Tamil/English proficiency or G.C.E. A/L with 5 years translation experience",
+      "district": "All Island",
+      "closing_date": "2026-12-24",
+      "page_reference": "Part I: Sec (IIA), Page 39",
+      "gazette_issue": "SAMPLE-2026-11-27"
+    },
+    {
+      "notice_id": "GAZ-008",
+      "title": "Efficiency Bar Examination for Grama Niladhari Officers (Grade II)",
+      "department": "Department of Examinations",
+      "notice_type": "exam",
+      "qualifications": "Confirmed Grama Niladhari officers in Grade II who have completed 3 years of service",
+      "district": "All Island",
+      "closing_date": "2026-12-20",
+      "page_reference": "Part I: Sec (IIA), Page 42",
+      "gazette_issue": "SAMPLE-2026-11-27"
+    },
+    {
+      "notice_id": "GAZ-009",
+      "title": "Open Competitive Examination for Sri Lanka Administrative Service (SLAS)",
+      "department": "Department of Examinations",
+      "notice_type": "exam",
+      "qualifications": "Degree from a recognised university; age 22-28 on closing date",
+      "district": "All Island",
+      "closing_date": "2027-01-12",
+      "page_reference": "Part I: Sec (IIA), Page 46",
+      "gazette_issue": "SAMPLE-2026-11-27"
+    },
+    {
+      "notice_id": "GAZ-010",
+      "title": "Supply & Maintenance of Solar Street Lamps for Urban Council Roads",
+      "department": "Kurunegala Municipal Council",
+      "notice_type": "tender",
+      "qualifications": "CIDA registered electrical/solar contractors (Grade C6 or above) with 3 years experience",
+      "district": "Kurunegala",
+      "closing_date": "2026-12-26",
+      "page_reference": "Part I: Sec (IIB), Page 54",
+      "gazette_issue": "SAMPLE-2026-11-27"
+    }
+  ]
+}
