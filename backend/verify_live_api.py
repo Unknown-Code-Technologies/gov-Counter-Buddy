@@ -50,8 +50,10 @@ PCM_OUT_CHANNELS = 1
 BYTES_PER_SECOND = PCM_OUT_SAMPLE_RATE * PCM_OUT_SAMPLE_WIDTH * PCM_OUT_CHANNELS
 
 DEFAULT_STANDARD_MODELS = [
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
     "gemini-3-flash-preview",
-    "gemini-2.5-flash",
 ]
 
 DEFAULT_LIVE_CANDIDATES = [

@@ -26,7 +26,7 @@ NEW_NIC_PATTERN = re.compile(r"\b((?:19|20)\d{2})\d{4}(\d{4})\b")
 # Common Sri Lankan street address patterns (e.g., "No. 45, Temple Road, Kurunegala")
 ADDRESS_PATTERN = re.compile(
     r"(?i)\b(?:no\.?\s*\d+[a-z0-9/\-]*\s*,?\s*[^,\n]{2,40}?"
-    r"(?:road|rd\.?|street|st\.?|lane|ln\.?|avenue|ave\.?|mawatha|mw\.?|place|pl\.?|gardens?|watte|watta)"
+    r"\b(?:road|rd\.?|street|st\.?|lane|ln\.?|avenue|ave\.?|mawatha|mw\.?|place|pl\.?|gardens?|watte|watta)\b"
     r"(?:\s*,\s*[a-z0-9\s\-]{2,35})?)",
 )
 
