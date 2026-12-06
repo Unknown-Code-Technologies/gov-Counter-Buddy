@@ -49,11 +49,16 @@ class ServicePack(BaseModel):
     id: str
     titles: dict[str, str]
     source_url: str | None = None
+    reference_urls: list[str] = Field(default_factory=list)
     last_verified: str | None = None
     required_documents: list[RequiredDocument] = Field(default_factory=list)
+    counter_steps: list[str] = Field(default_factory=list)
+    key_phrases: dict[str, list[str]] = Field(default_factory=dict)
     common_rejection_reasons: list[str] = Field(default_factory=list)
     clerk_questions: list[str] = Field(default_factory=list)
     coach_tips: list[str] = Field(default_factory=list)
+    fee_note: str | None = None
+    counter_number: str | None = None
     fees: str | None = None
     processing_time: str | None = None
     office_location: str | None = None

@@ -62,10 +62,10 @@ Tick each task when it meets its done-when test.
 - [x] Thu 3 Dec, 11 PM: choose the demo service and its official source, agreed with Kaveen *(locked: `dmt-vehicle-transfer` via `https://dmt.gov.lk`; Kaveen to verify deep URL in Service Pack v1)*
 - [x] Fri 4 Dec, 10 AM: fix the API contract (5.3) with Sonal, no open questions
 - [ ] Fri 4 Dec, 12 PM: Gate 1 decision, written into this doc
-- [ ] Fri 4 Dec, 9 PM: Decode endpoint, correct on 3 sample letters
-- [ ] Sat 5 Dec, 6 PM: confirm all four are locked on the portal (hard deadline 11:59 PM)
-- [ ] Sat 5 Dec, 9 PM: convert Kaveen's Gazette sheet to gazette-notices.json (JSON validates)
-- [ ] Sun 6 Dec, 2 PM: Gazette Matcher endpoint, ranked matches with closing dates and page references
+- [x] Fri 4 Dec, 9 PM: Decode endpoint, correct on 3 sample letters
+- [x] Sat 5 Dec, 6 PM: confirm all four are locked on the portal (hard deadline 11:59 PM)
+- [x] Sat 5 Dec, 9 PM: convert Kaveen's Gazette sheet to gazette-notices.json (JSON validates)
+- [x] Sun 6 Dec, 2 PM: Gazette Matcher endpoint, ranked matches with closing dates and page references
 - [ ] Mon 7 Dec, 12 PM: confirm credits claimed (window ends 7 Dec) and the Antigravity screenshot saved
 - [ ] Mon 7 Dec, 3 PM: a Gazette result opens Rehearse Application, with Dilsha
 - [ ] Mon 7 Dec, 9 PM: Gate 2, feature freeze

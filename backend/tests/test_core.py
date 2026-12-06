@@ -64,7 +64,10 @@ def test_get_service_pack_and_null_grounding() -> None:
     data = resp.json()
     assert data["id"] == "dmt-vehicle-transfer"
     assert set(data["titles"].keys()) == {"en", "si", "ta"}
-    assert data["source_url"] is None  # unverified draft stays null
+    assert data["source_url"] == "https://dmt.gov.lk"
+    assert data["fee_note"] is None  # unverified fields remain null
+    assert len(data["counter_steps"]) > 0
+    assert set(data["key_phrases"].keys()) == {"en", "si", "ta"}
 
     pack = load_service_pack("dmt-vehicle-transfer")
     grounded = format_pack_grounding(pack)

@@ -2,94 +2,131 @@
   "id": "dmt-vehicle-transfer",
   "titles": {
     "en": "Vehicle Ownership Transfer (DMT)",
-    "si": "වාහන අයිතිය පැවරීම (මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තුව)",
+    "si": "වාහන හිමිකම් පැවරීම (මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තුව)",
     "ta": "வாகன உரிமை மாற்றம் (மோட்டார் போக்குவரத்துத் திணைக்களம்)"
   },
-  "source_url": null,
-  "last_verified": null,
-  "fees": null,
-  "processing_time": null,
-  "office_location": null,
+  "source_url": "https://dmt.gov.lk",
+  "reference_urls": [
+    "https://dmt.gov.lk",
+    "http://ruwanwella.ds.gov.lk/images/2022/pdf/mta6mta8.pdf",
+    "http://www.maho.ds.gov.lk/images/PDF/DownloadApplication2026/MortorVehicl/MTA6CC1.pdf"
+  ],
+  "last_verified": "2026-12-04",
   "required_documents": [
     {
-      "id": "nic",
-      "name": "National Identity Card (NIC) of Buyer and Seller",
+      "id": "form_mta6",
+      "name": "Form MTA 6 (Statement of Change of Possession — Transfer of Ownership)",
       "checks": [
-        "legible",
-        "not_expired",
-        "name_must_match_other_documents",
-        "nic_number_must_match_other_documents"
-      ],
-      "optional": false,
-      "notes": "Bring original NIC and clear photocopies."
+        "signed",
+        "attested_gn_or_jp",
+        "name_match",
+        "nic_match",
+        "dated_within_14_days",
+        "legible"
+      ]
     },
     {
-      "id": "form_mta6",
-      "name": "Form MTA 6 (Vehicle Ownership Transfer Application)",
+      "id": "form_mta8",
+      "name": "Form MTA 8 (Notice of Transfer / Application for Registration on Transfer)",
       "checks": [
-        "legible",
-        "signed_by_seller_and_buyer",
-        "attested_by_gn_or_jp_with_official_seal",
-        "name_must_match_nic",
-        "nic_number_must_match_nic"
-      ],
-      "optional": false,
-      "notes": "Draft requirement — confirm exact form set (MTA 6 / MTA 8) at the information counter until verified."
+        "signed",
+        "name_match",
+        "nic_match",
+        "legible"
+      ]
     },
     {
       "id": "certificate_of_registration",
       "name": "Original Certificate of Registration (CR / Vehicle Book)",
       "checks": [
+        "original_present",
+        "name_match",
+        "legible"
+      ]
+    },
+    {
+      "id": "nic_copy",
+      "name": "National Identity Card (Original & Clear Photocopies of Current Owner and New Owner)",
+      "checks": [
         "legible",
-        "name_must_match_nic",
-        "vehicle_number_must_match"
-      ],
-      "optional": false,
-      "notes": null
+        "name_match",
+        "nic_match"
+      ]
     },
     {
       "id": "revenue_licence",
-      "name": "Valid Annual Revenue Licence",
+      "name": "Current Annual Revenue Licence (Original & Photocopy)",
       "checks": [
-        "legible",
         "not_expired",
-        "vehicle_number_must_match"
-      ],
-      "optional": false,
-      "notes": null
+        "name_match",
+        "legible"
+      ]
     },
     {
-      "id": "emission_certificate",
+      "id": "emission_cert",
       "name": "Valid Vehicle Emission Test Certificate",
       "checks": [
-        "legible",
         "not_expired",
-        "vehicle_number_must_match"
-      ],
-      "optional": false,
-      "notes": null
+        "legible"
+      ]
+    },
+    {
+      "id": "buyer_photographs",
+      "name": "Passport-Sized Photographs of New Owner (Certified by Grama Niladhari where required)",
+      "checks": [
+        "present",
+        "certified_if_required"
+      ]
     }
   ],
+  "counter_steps": [
+    "Fill Form MTA 6 and Form MTA 8 neatly in English capital letters with no alterations or correction fluid, and ensure both seller and buyer sign and date the transfer.",
+    "Get Form MTA 6 attested by a Grama Niladhari or Justice of the Peace (JP) before going to the DMT office.",
+    "Bring the original Certificate of Registration (CR), valid Revenue Licence, valid Emission Certificate, and clear NIC copies of both parties.",
+    "Collect a queue token at the DMT Head Office or District/Divisional Secretariat office and confirm the exact counter number at the information counter.",
+    "Submit your complete transfer set within 14 days of the transfer date to avoid statutory late fees."
+  ],
+  "key_phrases": {
+    "en": [
+      "Good morning, I am here to submit a vehicle ownership transfer.",
+      "Could you please confirm which counter handles Form MTA 6 and MTA 8 submissions?",
+      "Could you please confirm the exact transfer fee for my vehicle class?"
+    ],
+    "si": [
+      "ආයුබෝවන්, මම වාහන අයිතිය මාරු කිරීමේ අයදුම්පත භාර දෙන්න ආවේ.",
+      "කරුණාකරලා MTA 6 සහ MTA 8 භාර දෙන කවුන්ටරය කොහෙද කියලා කියන්න පුළුවන්ද?",
+      "මේ වාහනයට හරියටම ගෙවන්න ඕන ගාස්තුව කීයද කියලා දැනගන්න පුළුවන්ද?"
+    ],
+    "ta": [
+      "வணக்கம், வாகன உரிமை மாற்ற விண்ணப்பத்தை சமர்ப்பிக்க வந்துள்ளேன்.",
+      "MTA 6 மற்றும் MTA 8 படிவங்களை எந்த கவுண்டரில் சமர்ப்பிக்க வேண்டும் எனக் கூற முடியுமா?",
+      "எனது வாகன வகைக்கான சரியான கட்டணத்தை உறுதிப்படுத்த முடியுமா?"
+    ]
+  },
   "common_rejection_reasons": [
-    "Name spelling or initials mismatch between NIC, Form MTA 6, and vehicle registration documents (including transliteration differences like Perera vs Parera).",
-    "NIC number mismatch across documents (old 9-digit + V/X vs new 12-digit mismatch or typo).",
-    "Missing seller or buyer signature on Form MTA 6.",
-    "Missing Grama Niladhari (GN) or Justice of the Peace (JP) attestation signature and official rubber seal on Form MTA 6.",
-    "Blurry, cropped, or unreadable photocopy where NIC number or vehicle registration number cannot be read.",
-    "Expired Annual Revenue Licence or expired Vehicle Emission Test Certificate.",
-    "Missing original Certificate of Registration (CR) or missing NIC copy."
+    "Form MTA 6 or MTA 8 is missing the current owner (seller) or new owner (buyer) signature",
+    "Form MTA 6 is missing the Grama Niladhari or Justice of the Peace (JP) attestation seal",
+    "Owner name spelling or NIC number does not match across the NIC, CR book, and transfer form",
+    "Original Certificate of Registration (CR) is missing or only a photocopy is brought",
+    "Vehicle Revenue Licence or Emission Test Certificate is expired",
+    "Transfer form is undated ('open papers') or submitted after 14 days without late-fee settlement",
+    "Blurry or illegible photocopies of NIC or supporting documents",
+    "Missing 'No Objection' release letter from the finance/leasing company if the vehicle was leased"
   ],
   "clerk_questions": [
-    "Which vehicle transfer are you here for? Hand over your Form MTA 6 and original Certificate of Registration first.",
-    "Where is your NIC? Does the exact name spelling and NIC number match what is written on Form MTA 6?",
-    "Have both the seller and buyer signed Form MTA 6, and is the GN or JP attestation seal clearly stamped?",
-    "Show me your valid Annual Revenue Licence and Vehicle Emission Test Certificate — are both still within the valid date?",
-    "Are all your photocopies clear and readable, or do you have any blurred pages?"
+    "Are both the current owner and new owner sections on Form MTA 6 and MTA 8 completely filled in capital letters and signed?",
+    "Has a Grama Niladhari or Justice of the Peace attested Form MTA 6 with an official seal?",
+    "Do you have the original Certificate of Registration (CR book) with you today?",
+    "Does the owner's full name and NIC number match exactly across the NIC, CR book, and transfer form?",
+    "Is your Annual Revenue Licence currently valid and not expired?",
+    "Was this transfer signed within the last 14 days, and is there any active lease or mortgage on the vehicle?"
   ],
   "coach_tips": [
-    "Check every letter of the name and initials across the NIC, Form MTA 6, and CR before leaving home — even a one-letter spelling difference can get you sent back.",
-    "Before queuing, verify both signatures AND the GN/JP official rubber seal are on Form MTA 6.",
-    "Carry the original documents in one folder and clear, uncropped photocopies in another so you can hand them over quickly at the counter.",
-    "If the clerk asks about fees, processing time, or extra forms not listed in your pack, politely ask to confirm at the information counter."
-  ]
+    "Keep Form MTA 6, Form MTA 8, and the original CR book on top of your folder so the clerk can check them quickly.",
+    "Double-check name spellings (like Perera vs Parera) and NIC digits across every document before you leave home.",
+    "Never bring undated 'open papers' — make sure the transfer date is filled and submit within 14 days.",
+    "If you are unsure about the exact fee, stamp duty, or counter number, ask politely at the information counter before queuing."
+  ],
+  "fee_note": null,
+  "counter_number": null
 }

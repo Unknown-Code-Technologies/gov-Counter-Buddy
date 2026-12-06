@@ -1,0 +1,6 @@
+query_id,language,profile_text,expected_top_notice_ids,notes
+GQ-01,en,"I have G.C.E. A/L 3 passes and an NVQ Level 4 diploma in ICT. I live in Colombo.",GAZ-003;GAZ-004,"Should rank ICTA (DMT, Colombo) first"
+GQ-02,si,"මට සිවිල් ඉංජිනේරු NDT ඩිප්ලෝමා එකක් සහ අවුරුදු 2ක පළපුරුද්දක් තියෙනවා. මම ගම්පහ.",GAZ-002,"Should match Technical Officer (Civil) in Western Province"
+GQ-03,ta,"என்னிடம் பல்கலைக்கழக பட்டம் உள்ளது, வயது 25, அரசாங்க வேலை அல்லது SLAS பரீட்சை தேடுகிறேன்.",GAZ-001;GAZ-009,"Should match Development Officer and SLAS exam"
+GQ-04,en,"I have a Diploma in Agriculture and live in Kurunegala.",GAZ-006,"Should match Agricultural Research & Production Assistant"
+GQ-05,si,"මම CIDA C6 ලියාපදිංචි solar electrical contractor කෙනෙක්, කුරුණෑගල.",GAZ-010,"Should match Kurunegala Municipal Council solar street lamp tender"
