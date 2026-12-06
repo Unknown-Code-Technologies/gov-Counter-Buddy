@@ -1,7 +1,8 @@
 """Scan Before You Go agent (`POST /api/scan`).
 
 Owner: Sonal (Voice & AI Core).
-Rules (Section 5.4 / Responsible AI):
+Aligned 1:1 with `docs/api-contract.md` Section 4.2.
+Rules:
 - Accepts 2 to 4 document images strictly in memory (never written to disk).
 - Uses the standard Gemini API (never Live API) with structured JSON output.
 - Grounded strictly in the requested Service Pack; missing/null rules map to
@@ -10,14 +11,6 @@ Rules (Section 5.4 / Responsible AI):
   Perera vs Parera), NIC numbers, signatures/attestations, image clarity, and
   expired or missing required documents.
 - Masks NIC numbers and street addresses in logs and `masked_preview`.
-
-CLI smoke test against `samples/` (from `gov-buddy/`):
-    uv run --directory backend python -m app.agents.scan \
-      --pack dmt-vehicle-transfer --language en \
-      ../samples/01_sample_nic_k_a_nimal_perera.jpg \
-      ../samples/02_sample_form_mta6_unsigned_unattested.jpg \
-      ../samples/03_sample_revenue_licence_wp_caa_9876.jpg \
-      ../samples/04_sample_vehicle_emission_certificate.jpg
 """
 
 from __future__ import annotations
@@ -45,7 +38,7 @@ from app.schemas import (
 logger = logging.getLogger("counter_buddy.scan")
 
 LANGUAGE_LABELS: dict[LanguageCode, str] = {
-    "en": "clear, everyday Sri Lankan English",
+    "en": "plain, everyday Sri Lankan English",
     "si": "natural, everyday spoken Sinhala (not formal textbook Sinhala; Singlish terms for official forms like Form MTA 6, NIC, CR are fine)",
     "ta": "natural, everyday spoken Tamil (not formal textbook Tamil; common English/Tanglish terms for official forms like Form MTA 6, NIC, CR are fine)",
 }
@@ -69,15 +62,16 @@ Audit instructions:
 1. Perform CROSS-DOCUMENT checks across all {image_count} images:
    - `name_match`: Compare names and initials across all documents, explicitly catching subtle spelling or transliteration differences (e.g., Perera vs Parera, initials order/omission).
    - `nic_match`: Compare NIC numbers across all documents (both old 9-digit+V/X and new 12-digit formats).
-   - `signature_present`: Check required signatures and official GN/JP attestation seals (especially on transfer forms such as Form MTA 6).
+   - `signature_present`: Check required signatures and official GN/JP attestation seals (especially on transfer forms such as Form MTA 6 / MTA 8).
    - `image_clarity`: Flag any blurry, cropped, glared, or unreadable text/numbers/seals.
-   - `expired_or_missing`: Flag any expired dates (compare against the validity dates visible on Revenue Licence, Emission Certificate, etc.) or required documents from the Service Pack that are missing from this upload set.
-2. For every problem found, add an item to `issues` using ONLY these exact `type` values:
-   `name_match`, `nic_match`, `signature_present`, `image_clarity`, `expired_or_missing`.
-3. Write every issue `message` and `spoken_summary` in {lang_style}.
+   - `expired_or_missing`: Flag any expired dates (compare against validity dates visible on Revenue Licence, Emission Certificate, etc.) or required documents from the Service Pack that are missing from this upload set.
+2. For every problem found, add an item to `issues` using ONLY:
+   - `type`: `name_match` | `nic_match` | `signature_present` | `image_clarity` | `expired_or_missing`
+   - `severity`: `blocking` (would get rejected at the counter) or `warning` (double-check before leaving home)
+3. Set `overall_status` to `"ready"` ONLY if there are zero issues; otherwise set `"fix_before_you_go"`.
+4. Write every issue `message` and `spoken_summary` in {lang_style}.
    Keep `spoken_summary` short (2-3 sentences), practical, and ready to be read aloud.
-4. Set `ready_to_go` to `true` ONLY if there are zero high/medium issues.
-5. Put any detected NIC number in `detected_nic` and detected street address in `detected_address` (they will be masked by the privacy layer before returning to the UI).
+5. Put any detected NIC number in `detected_nic` and detected street address in `detected_address` (they will be masked by the privacy layer before returning).
 """
 
 
@@ -89,7 +83,7 @@ def scan_documents_in_memory(
 ) -> ScanResponse:
     """Run Gemini Vision cross-document audit over 2-4 in-memory images."""
     if not (2 <= len(images) <= 4):
-        raise ValueError("Please upload between 2 and 4 document images for cross-document scanning.")
+        raise ValueError("Please upload between 2 and 4 document photos.")
 
     pack = load_service_pack(pack_id)
     prompt = _build_scan_prompt(pack, language, len(images))
@@ -117,12 +111,11 @@ def scan_documents_in_memory(
     else:
         parsed = ScanModelOutput.model_validate_json(response.text or "{}")
 
-    # Mask any sensitive NICs or addresses in issues, summary, and preview
     masked_issues = [
         ScanIssue(
             type=issue.type,
-            document=mask_sensitive_text(issue.document),
             severity=issue.severity,
+            document=mask_sensitive_text(issue.document),
             message=mask_sensitive_text(issue.message),
         )
         for issue in parsed.issues
@@ -134,21 +127,22 @@ def scan_documents_in_memory(
     if parsed.detected_address:
         masked_preview["detected_address"] = mask_addresses(parsed.detected_address)
 
+    overall_status = "ready" if (parsed.overall_status == "ready" and len(masked_issues) == 0) else "fix_before_you_go"
+
     result = ScanResponse(
         pack_id=pack.id,
         language=language,
+        overall_status=overall_status,
+        issues=masked_issues,
+        spoken_summary=mask_sensitive_text(parsed.spoken_summary),
         source_url=pack.source_url,
         last_verified=pack.last_verified,
-        ready_to_go=parsed.ready_to_go and len(masked_issues) == 0,
-        checks=parsed.checks,
-        issues=masked_issues,
         masked_preview=masked_preview,
-        spoken_summary=mask_sensitive_text(parsed.spoken_summary),
     )
     logger.info(
-        "Scan complete pack=%s ready_to_go=%s issues=%d preview=%s",
+        "Scan complete pack=%s status=%s issues=%d preview=%s",
         pack.id,
-        result.ready_to_go,
+        result.overall_status,
         len(result.issues),
         result.masked_preview,
     )

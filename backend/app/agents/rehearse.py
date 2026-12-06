@@ -1,14 +1,7 @@
 """Rehearse the Counter agent (`WS /ws/rehearse`, `POST /api/rehearse/turn`, `POST /api/rehearse/report`).
 
 Owner: Sonal (Voice & AI Core).
-Rules (Section 5.4 / Responsible AI):
-- Shared text/prompt logic powers both the Live API voice path and the push-to-talk fallback.
-- Use Gemini Live API ONLY for `WS /ws/rehearse` voice conversation (16 kHz PCM in, 24 kHz PCM out).
-- Use the standard Gemini API for `POST /api/rehearse/turn` (fallback) and `POST /api/rehearse/report` (structured JSON).
-- Strict Service Pack grounding: only use rules/questions/rejection reasons from the pack;
-  any missing/null detail maps to "please confirm at the information counter".
-- Demand natural, everyday spoken Sinhala or Tamil (never formal textbook language) and accept Singlish/Tanglish.
-- Keep all session state and uploaded audio strictly in memory; never write to disk.
+Aligned 1:1 with `docs/api-contract.md` Sections 4.3, 4.4, and 4.5.
 """
 
 from __future__ import annotations
@@ -32,6 +25,7 @@ from app.schemas import (
     RehearseMode,
     RehearseReportModelOutput,
     RehearseReportResponse,
+    RehearseTurnModelOutput,
     RehearseTurnResponse,
     ServicePack,
     TranscriptTurn,
@@ -61,6 +55,7 @@ class RehearseSession:
     pack_id: str
     mode: RehearseMode
     language: LanguageCode
+    turn_number: int = 0
     transcript: list[TranscriptTurn] = field(default_factory=list)
 
 
@@ -81,7 +76,7 @@ def get_or_create_session(
         _SESSIONS.move_to_end(session_id)
         return session
 
-    new_id = session_id or str(uuid.uuid4())
+    new_id = session_id or f"reh_{uuid.uuid4().hex[:8]}"
     session = RehearseSession(
         session_id=new_id,
         pack_id=pack_id,
@@ -148,13 +143,13 @@ def handle_rehearse_turn(
     mode: RehearseMode,
     language: LanguageCode,
     session_id: str | None = None,
-    text: str | None = None,
+    user_text: str | None = None,
     audio_bytes: bytes | None = None,
     audio_mime_type: str | None = None,
 ) -> RehearseTurnResponse:
     """Push-to-talk / text fallback turn using the standard Gemini API."""
-    if not (text and text.strip()) and not audio_bytes:
-        raise ValueError("Provide either non-empty 'text' or an 'audio' upload for a rehearse turn.")
+    if not (user_text and user_text.strip()) and not audio_bytes:
+        raise ValueError("Provide either non-empty 'user_text' or an 'audio' upload for a rehearse turn.")
 
     pack = load_service_pack(pack_id)
     session = get_or_create_session(
@@ -163,18 +158,25 @@ def handle_rehearse_turn(
         mode=mode,
         language=language,
     )
-    system_instruction = build_rehearse_system_instruction(pack, mode, language)
+    system_instruction = (
+        build_rehearse_system_instruction(pack, mode, language)
+        + "\nReturn JSON with:\n"
+        + "- `user_transcript`: cleaned transcript of what the citizen said (if audio was uploaded, transcribe it).\n"
+        + "- `reply_text`: your in-character spoken reply.\n"
+        + "- `suggested_action`: `'switch_to_coach'` if the clerk just spotted a rejection defect, "
+        + "`'finish_and_report'` if the rehearsal covered the key checks, otherwise `'continue'`."
+    )
 
     contents: list[types.Content] = []
     for turn in session.transcript[-16:]:
-        role = "user" if turn.role == "user" else "model"
+        role = "user" if turn.speaker == "user" else "model"
         contents.append(types.Content(role=role, parts=[types.Part.from_text(text=turn.text)]))
 
     user_parts: list[types.Part] = []
-    user_transcript: str | None = None
-    if text and text.strip():
-        clean_text = mask_sensitive_text(text.strip())
-        user_transcript = clean_text
+    fallback_transcript: str | None = None
+    if user_text and user_text.strip():
+        clean_text = mask_sensitive_text(user_text.strip())
+        fallback_transcript = clean_text
         user_parts.append(types.Part.from_text(text=clean_text))
     if audio_bytes:
         user_parts.append(
@@ -183,13 +185,13 @@ def handle_rehearse_turn(
                 mime_type=audio_mime_type or "audio/webm",
             )
         )
-        if not user_transcript:
+        if not fallback_transcript:
             user_parts.append(
                 types.Part.from_text(
-                    text="Listen to the citizen's voice message above and reply directly in character."
+                    text="Listen to the citizen's voice message above, transcribe it into user_transcript, and reply in character."
                 )
             )
-            user_transcript = "[Voice message]"
+            fallback_transcript = "[Voice message]"
 
     contents.append(types.Content(role="user", parts=user_parts))
 
@@ -210,26 +212,33 @@ def handle_rehearse_turn(
         config=types.GenerateContentConfig(
             system_instruction=system_instruction,
             temperature=0.4,
+            response_mime_type="application/json",
+            response_schema=RehearseTurnModelOutput,
         ),
     )
-    reply_text = mask_sensitive_text((response.text or "").strip())
-    if not reply_text:
-        reply_text = CONFIRM_AT_COUNTER_FALLBACK
 
-    session.transcript.append(TranscriptTurn(role="user", mode=mode, text=user_transcript or "[Voice message]"))
-    session.transcript.append(TranscriptTurn(role="assistant", mode=mode, text=reply_text))
+    if response.parsed is not None:
+        parsed = RehearseTurnModelOutput.model_validate(response.parsed)
+    else:
+        parsed = RehearseTurnModelOutput.model_validate_json(response.text or "{}")
+
+    final_user_tx = mask_sensitive_text((parsed.user_transcript or fallback_transcript or "").strip())
+    reply_text = mask_sensitive_text((parsed.reply_text or "").strip()) or CONFIRM_AT_COUNTER_FALLBACK
+
+    session.turn_number += 1
+    session.transcript.append(TranscriptTurn(speaker="user", text=final_user_tx or "[Voice message]"))
+    session.transcript.append(TranscriptTurn(speaker=mode, text=reply_text))
 
     return RehearseTurnResponse(
         session_id=session.session_id,
-        pack_id=pack.id,
         mode=mode,
         language=language,
-        user_transcript=user_transcript,
+        user_transcript=final_user_tx or None,
         reply_text=reply_text,
         audio_base64=None,
         audio_mime_type=None,
-        source_url=pack.source_url,
-        last_verified=pack.last_verified,
+        suggested_action=parsed.suggested_action,
+        turn_number=session.turn_number,
     )
 
 
@@ -255,7 +264,7 @@ def generate_rehearse_report(
     grounded_json = format_pack_grounding(pack)
     lang_desc = LANGUAGE_STYLE[language]
     transcript_lines = "\n".join(
-        f"[{t.role.upper()}{f'/{t.mode}' if t.mode else ''}]: {mask_sensitive_text(t.text)}"
+        f"[{t.speaker.upper()}]: {mask_sensitive_text(t.text)}"
         for t in effective_transcript
     )
 
@@ -266,8 +275,10 @@ Rules:
 - Only list rejection reasons and preparation steps supported by the Service Pack.
 - If any asked-about rule/fee/detail is missing or marked "{CONFIRM_AT_COUNTER_FALLBACK}", include "{CONFIRM_AT_COUNTER_FALLBACK}".
 - Write all items and `spoken_summary` in {lang_desc}.
+- `readiness`: `"ready"` (no blocking gaps), `"needs_fixes"` (minor fixes needed), or `"not_ready"` (would be turned away).
 - `would_be_rejected`: bullet list of specific things from the rehearsal that would get the citizen sent away.
-- `what_to_bring_or_say`: bullet list of concrete documents to fix/bring and exact things to say at the counter.
+- `what_to_bring`: bullet list of concrete documents/attestations to prepare and bring.
+- `what_to_say`: bullet list of practical phrases the citizen can say at the counter.
 - `spoken_summary`: 2-3 short spoken sentences summarizing readiness.
 
 === VERIFIED SERVICE PACK ===
@@ -301,11 +312,13 @@ Rules:
     return RehearseReportResponse(
         pack_id=pack.id,
         language=language,
+        readiness=parsed.readiness,
+        would_be_rejected=[mask_sensitive_text(item) for item in parsed.would_be_rejected],
+        what_to_bring=[mask_sensitive_text(item) for item in parsed.what_to_bring],
+        what_to_say=[mask_sensitive_text(item) for item in parsed.what_to_say],
+        spoken_summary=mask_sensitive_text(parsed.spoken_summary),
         source_url=pack.source_url,
         last_verified=pack.last_verified,
-        would_be_rejected=[mask_sensitive_text(item) for item in parsed.would_be_rejected],
-        what_to_bring_or_say=[mask_sensitive_text(item) for item in parsed.what_to_bring_or_say],
-        spoken_summary=mask_sensitive_text(parsed.spoken_summary),
     )
 
 
@@ -319,20 +332,19 @@ async def handle_rehearse_ws(
 ) -> None:
     """Bi-directional voice rehearsal proxy over Gemini Live API (`WS /ws/rehearse`).
 
-    Client -> Server:
-      - Binary frames: 16 kHz 16-bit mono PCM audio (`audio/pcm;rate=16000`)
-      - Text JSON frames:
-        - `{"type": "text", "text": "..."}`
-        - `{"type": "switch_mode", "mode": "clerk" | "coach"}`
-        - `{"type": "end_turn"}`
-
+    Aligned 1:1 with `docs/api-contract.md` Section 4.3:
     Server -> Client:
-      - Binary frames: 24 kHz 16-bit mono PCM audio from Gemini Live
-      - Text JSON frames:
-        - `{"type": "ready", "session_id": "...", "mode": "...", "model": "..."}`
-        - `{"type": "transcript", "role": "user" | "assistant", "mode": "...", "text": "..."}`
-        - `{"type": "turn_complete"}`
-        - `{"type": "error", "code": "...", "message": "..."}`
+      - Binary frames: 24 kHz 16-bit mono PCM audio
+      - `{"type": "session_ready", "session_id": "...", "mode": "...", "language": "..."}`
+      - `{"type": "transcript", "speaker": "clerk" | "coach" | "user", "text": "..."}`
+      - `{"type": "turn_complete"}`
+      - `{"type": "error", "code": "...", "message": "..."}`
+    Client -> Server:
+      - Binary frames: 16 kHz 16-bit mono PCM audio
+      - `{"type": "switch_mode", "mode": "clerk" | "coach"}`
+      - `{"type": "end_turn"}`
+      - `{"type": "end_session"}`
+      - `{"type": "text", "text": "..."}`
     """
     await websocket.accept()
 
@@ -348,7 +360,7 @@ async def handle_rehearse_ws(
         await websocket.send_json(
             {
                 "type": "error",
-                "code": "LIVE_API_UNCONFIGURED",
+                "code": "AI_PROVIDER_ERROR",
                 "message": "GEMINI_LIVE_MODEL is not configured. Use POST /api/rehearse/turn fallback.",
             }
         )
@@ -358,7 +370,7 @@ async def handle_rehearse_ws(
     try:
         client = get_genai_client()
     except GeminiConfigError as exc:
-        await websocket.send_json({"type": "error", "code": "GEMINI_CONFIG_ERROR", "message": str(exc)})
+        await websocket.send_json({"type": "error", "code": "AI_PROVIDER_ERROR", "message": str(exc)})
         await websocket.close(code=1011)
         return
 
@@ -381,20 +393,20 @@ async def handle_rehearse_ws(
             )
 
             switch_requested: RehearseMode | None = None
+            end_requested = False
 
             async with client.aio.live.connect(model=live_model, config=config) as live_session:
                 await websocket.send_json(
                     {
-                        "type": "ready",
+                        "type": "session_ready",
                         "session_id": session.session_id,
                         "mode": current_mode,
                         "language": language,
-                        "model": live_model,
                     }
                 )
 
                 async def _client_to_gemini() -> None:
-                    nonlocal switch_requested
+                    nonlocal switch_requested, end_requested
                     while True:
                         message = await websocket.receive()
                         if message.get("type") == "websocket.disconnect":
@@ -417,12 +429,13 @@ async def handle_rehearse_ws(
                             if msg_type == "switch_mode" and payload.get("mode") in ("clerk", "coach"):
                                 switch_requested = payload["mode"]
                                 return
+                            if msg_type == "end_session":
+                                end_requested = True
+                                return
                             if msg_type == "text" and payload.get("text"):
                                 clean = mask_sensitive_text(str(payload["text"]).strip())
                                 if clean:
-                                    session.transcript.append(
-                                        TranscriptTurn(role="user", mode=current_mode, text=clean)
-                                    )
+                                    session.transcript.append(TranscriptTurn(speaker="user", text=clean))
                                     await live_session.send_client_content(
                                         turns=types.Content(role="user", parts=[types.Part(text=clean)]),
                                         turn_complete=True,
@@ -445,8 +458,7 @@ async def handle_rehearse_ws(
                             await websocket.send_json(
                                 {
                                     "type": "transcript",
-                                    "role": "user",
-                                    "mode": current_mode,
+                                    "speaker": "user",
                                     "text": masked_in,
                                 }
                             )
@@ -465,8 +477,7 @@ async def handle_rehearse_ws(
                             await websocket.send_json(
                                 {
                                     "type": "transcript",
-                                    "role": "assistant",
-                                    "mode": current_mode,
+                                    "speaker": current_mode,
                                     "text": masked_out,
                                 }
                             )
@@ -474,16 +485,12 @@ async def handle_rehearse_ws(
                         if getattr(server_content, "turn_complete", False):
                             if user_buf:
                                 session.transcript.append(
-                                    TranscriptTurn(role="user", mode=current_mode, text="".join(user_buf).strip())
+                                    TranscriptTurn(speaker="user", text="".join(user_buf).strip())
                                 )
                                 user_buf.clear()
                             if assistant_buf:
                                 session.transcript.append(
-                                    TranscriptTurn(
-                                        role="assistant",
-                                        mode=current_mode,
-                                        text="".join(assistant_buf).strip(),
-                                    )
+                                    TranscriptTurn(speaker=current_mode, text="".join(assistant_buf).strip())
                                 )
                                 assistant_buf.clear()
                             await websocket.send_json({"type": "turn_complete"})
@@ -498,6 +505,9 @@ async def handle_rehearse_ws(
                     if exc and not isinstance(exc, (WebSocketDisconnect, asyncio.CancelledError)):
                         raise exc
 
+            if end_requested:
+                await websocket.close(code=1000)
+                break
             if switch_requested:
                 current_mode = switch_requested
                 session.mode = current_mode
@@ -512,7 +522,7 @@ async def handle_rehearse_ws(
             await websocket.send_json(
                 {
                     "type": "error",
-                    "code": "LIVE_API_ERROR",
+                    "code": "AI_PROVIDER_ERROR",
                     "message": "Voice session interrupted. Please retry or use push-to-talk fallback.",
                 }
             )

@@ -1,9 +1,11 @@
-"""Offline verification tests for Sonal's Counter Buddy backend core.
+"""Offline verification tests for Counter Buddy unified FastAPI backend.
 
+Aligned with `docs/api-contract.md` (v1 Proposed Lock).
 Covers:
 - Privacy masking (old 9-digit+letter NIC, new 12-digit NIC, street address, log filter)
-- Service Pack loader & null-to-counter-fallback grounding
-- FastAPI routes (/health, /api/packs/{id}, 404 error envelope, /api/scan & /api/rehearse validation)
+- Health & Pack discovery (/health, /api/health, /api/packs, /api/packs/{id})
+- Contract error envelopes (INVALID_PACK_ID, INVALID_LANGUAGE, INVALID_IMAGE_COUNT, UNSUPPORTED_MEDIA_TYPE)
+- Unified router mounting for all 7 contract endpoints (including Ashendra's /api/decode and /api/gazette/match)
 """
 
 from __future__ import annotations
@@ -50,22 +52,30 @@ def test_logging_filter_redacts_nic_and_address(caplog) -> None:
     assert "[REDACTED_ADDRESS]" in msg
 
 
-def test_health_endpoint() -> None:
-    resp = client.get("/health")
-    assert resp.status_code == 200
-    data = resp.json()
-    assert data["status"] == "ok"
-    assert "standard_model" in data
+def test_health_endpoints() -> None:
+    for path in ("/health", "/api/health"):
+        resp = client.get(path)
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["status"] == "ok"
+        assert data["auth_mode"] in ("ai_studio", "vertex_ai")
+        assert isinstance(data["model"], str) and len(data["model"]) > 0
 
 
-def test_get_service_pack_and_null_grounding() -> None:
+def test_list_and_get_service_pack() -> None:
+    list_resp = client.get("/api/packs")
+    assert list_resp.status_code == 200
+    packs = list_resp.json()["packs"]
+    assert any(p["id"] == "dmt-vehicle-transfer" for p in packs)
+    assert all(p["id"] != "gazette-notices" for p in packs)
+
     resp = client.get("/api/packs/dmt-vehicle-transfer")
     assert resp.status_code == 200
     data = resp.json()
     assert data["id"] == "dmt-vehicle-transfer"
     assert set(data["titles"].keys()) == {"en", "si", "ta"}
     assert data["source_url"] == "https://dmt.gov.lk"
-    assert data["fee_note"] is None  # unverified fields remain null
+    assert data["fee_note"] is None
     assert len(data["counter_steps"]) > 0
     assert set(data["key_phrases"].keys()) == {"en", "si", "ta"}
 
@@ -79,20 +89,41 @@ def test_get_missing_pack_returns_shared_error_envelope() -> None:
     assert resp.status_code == 404
     data = resp.json()
     assert data["error"]["code"] == "INVALID_PACK_ID"
-    assert "does-not-exist" in data["error"]["message"]
 
 
-def test_scan_rejects_fewer_than_two_images() -> None:
+def test_scan_validation_errors() -> None:
     resp = client.post(
         "/api/scan",
         data={"pack_id": "dmt-vehicle-transfer", "language": "en"},
         files=[("files", ("one.jpg", b"fake-jpeg-bytes", "image/jpeg"))],
     )
     assert resp.status_code == 400
-    assert resp.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert resp.json()["error"]["code"] == "INVALID_IMAGE_COUNT"
+
+    bad_lang = client.post(
+        "/api/scan",
+        data={"pack_id": "dmt-vehicle-transfer", "language": "fr"},
+        files=[
+            ("files", ("one.jpg", b"fake", "image/jpeg")),
+            ("files", ("two.jpg", b"fake", "image/jpeg")),
+        ],
+    )
+    assert bad_lang.status_code == 400
+    assert bad_lang.json()["error"]["code"] == "INVALID_LANGUAGE"
+
+    bad_mime = client.post(
+        "/api/scan",
+        data={"pack_id": "dmt-vehicle-transfer", "language": "en"},
+        files=[
+            ("files", ("one.pdf", b"%PDF", "application/pdf")),
+            ("files", ("two.jpg", b"fake", "image/jpeg")),
+        ],
+    )
+    assert bad_mime.status_code == 415
+    assert bad_mime.json()["error"]["code"] == "UNSUPPORTED_MEDIA_TYPE"
 
 
-def test_rehearse_turn_requires_text_or_audio() -> None:
+def test_rehearse_turn_and_report_validation() -> None:
     resp = client.post(
         "/api/rehearse/turn",
         data={"pack_id": "dmt-vehicle-transfer", "mode": "clerk", "language": "si"},
@@ -100,14 +131,40 @@ def test_rehearse_turn_requires_text_or_audio() -> None:
     assert resp.status_code == 400
     assert resp.json()["error"]["code"] == "VALIDATION_ERROR"
 
-
-def test_rehearse_report_requires_transcript() -> None:
-    resp = client.post(
+    report_resp = client.post(
         "/api/rehearse/report",
         json={"pack_id": "dmt-vehicle-transfer", "language": "en", "transcript": []},
     )
-    assert resp.status_code == 400
-    assert resp.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert report_resp.status_code == 400
+    assert report_resp.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_ashendra_decode_and_gazette_routers_mounted() -> None:
+    openapi_paths = set(app.openapi()["paths"].keys())
+    assert "/api/decode" in openapi_paths
+    assert "/api/gazette/match" in openapi_paths
+    assert "/api/scan" in openapi_paths
+    assert "/api/packs" in openapi_paths
+    assert "/api/packs/{pack_id}" in openapi_paths
+    assert "/api/rehearse/turn" in openapi_paths
+    assert "/api/rehearse/report" in openapi_paths
+
+    # Verify decode validation responds with shared error envelope
+    decode_resp = client.post(
+        "/api/decode",
+        data={"language": "invalid"},
+        files={"file": ("letter.jpg", b"fake", "image/jpeg")},
+    )
+    assert decode_resp.status_code == 400
+    assert decode_resp.json()["error"]["code"] == "INVALID_LANGUAGE"
+
+    # Verify gazette validation responds with shared error envelope
+    gaz_resp = client.post(
+        "/api/gazette/match",
+        json={"profile_text": "", "language": "en"},
+    )
+    assert gaz_resp.status_code == 400
+    assert gaz_resp.json()["error"]["code"] == "VALIDATION_ERROR"
 
 
 def test_mask_sensitive_text_combined() -> None:

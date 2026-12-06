@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from dotenv import load_dotenv
 from google import genai
@@ -25,8 +26,18 @@ class GeminiConfigError(RuntimeError):
     """Raised when Gemini credentials or model settings are missing."""
 
 
+def get_auth_mode() -> Literal["vertex_ai", "ai_studio"]:
+    use_vertex = os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "false").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    }
+    return "vertex_ai" if use_vertex else "ai_studio"
+
+
 def get_standard_model() -> str:
-    return os.getenv("GEMINI_MODEL", "gemini-3-flash-preview").strip() or "gemini-3-flash-preview"
+    default_model = "gemini-3-flash-preview" if get_auth_mode() == "vertex_ai" else "gemini-3.1-flash-lite"
+    return os.getenv("GEMINI_MODEL", default_model).strip() or default_model
 
 
 def get_live_model() -> str:
@@ -36,12 +47,7 @@ def get_live_model() -> str:
 @lru_cache(maxsize=1)
 def get_genai_client() -> genai.Client:
     """Create and cache a google-genai Client from `.env` configuration."""
-    use_vertex = os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "false").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-    }
-    if use_vertex:
+    if get_auth_mode() == "vertex_ai":
         project = os.getenv("GOOGLE_CLOUD_PROJECT", "").strip()
         location = os.getenv("GOOGLE_CLOUD_LOCATION", "global").strip() or "global"
         if not project:
