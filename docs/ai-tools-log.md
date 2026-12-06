@@ -5,3 +5,5 @@ Running log of every AI coding tool, assistant, and model used while building Co
 | Date | Teammate | AI Tool / Model | How It Was Used |
 | --- | --- | --- | --- |
 | 2026-12-03 | Ashendra | Google Antigravity | Repository groundwork, workspace rules (`AGENTS.md`), `.gitignore`, `.env.example`, and kickoff docs |
+| 2026-12-04 | Sonal | Google Antigravity | Created Gemini Standard & Live API verification spike script (`backend/verify_live_api.py`) and drafted API contract lock resolutions |
+| 2026-12-06 | Sonal | Google Antigravity | Implemented backend core (`schemas.py`, `privacy.py`, `packs.py`, `gemini_client.py`, `main.py`), draft Service Pack (`dmt-vehicle-transfer.json`), Scan v1 (`scan.py`), Rehearse WS/fallback/report (`rehearse.py`), and core unit tests |

@@ -1,0 +1,95 @@
+{
+  "id": "dmt-vehicle-transfer",
+  "titles": {
+    "en": "Vehicle Ownership Transfer (DMT)",
+    "si": "වාහන අයිතිය පැවරීම (මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තුව)",
+    "ta": "வாகன உரிமை மாற்றம் (மோட்டார் போக்குவரத்துத் திணைக்களம்)"
+  },
+  "source_url": null,
+  "last_verified": null,
+  "fees": null,
+  "processing_time": null,
+  "office_location": null,
+  "required_documents": [
+    {
+      "id": "nic",
+      "name": "National Identity Card (NIC) of Buyer and Seller",
+      "checks": [
+        "legible",
+        "not_expired",
+        "name_must_match_other_documents",
+        "nic_number_must_match_other_documents"
+      ],
+      "optional": false,
+      "notes": "Bring original NIC and clear photocopies."
+    },
+    {
+      "id": "form_mta6",
+      "name": "Form MTA 6 (Vehicle Ownership Transfer Application)",
+      "checks": [
+        "legible",
+        "signed_by_seller_and_buyer",
+        "attested_by_gn_or_jp_with_official_seal",
+        "name_must_match_nic",
+        "nic_number_must_match_nic"
+      ],
+      "optional": false,
+      "notes": "Draft requirement — confirm exact form set (MTA 6 / MTA 8) at the information counter until verified."
+    },
+    {
+      "id": "certificate_of_registration",
+      "name": "Original Certificate of Registration (CR / Vehicle Book)",
+      "checks": [
+        "legible",
+        "name_must_match_nic",
+        "vehicle_number_must_match"
+      ],
+      "optional": false,
+      "notes": null
+    },
+    {
+      "id": "revenue_licence",
+      "name": "Valid Annual Revenue Licence",
+      "checks": [
+        "legible",
+        "not_expired",
+        "vehicle_number_must_match"
+      ],
+      "optional": false,
+      "notes": null
+    },
+    {
+      "id": "emission_certificate",
+      "name": "Valid Vehicle Emission Test Certificate",
+      "checks": [
+        "legible",
+        "not_expired",
+        "vehicle_number_must_match"
+      ],
+      "optional": false,
+      "notes": null
+    }
+  ],
+  "common_rejection_reasons": [
+    "Name spelling or initials mismatch between NIC, Form MTA 6, and vehicle registration documents (including transliteration differences like Perera vs Parera).",
+    "NIC number mismatch across documents (old 9-digit + V/X vs new 12-digit mismatch or typo).",
+    "Missing seller or buyer signature on Form MTA 6.",
+    "Missing Grama Niladhari (GN) or Justice of the Peace (JP) attestation signature and official rubber seal on Form MTA 6.",
+    "Blurry, cropped, or unreadable photocopy where NIC number or vehicle registration number cannot be read.",
+    "Expired Annual Revenue Licence or expired Vehicle Emission Test Certificate.",
+    "Missing original Certificate of Registration (CR) or missing NIC copy."
+  ],
+  "clerk_questions": [
+    "Which vehicle transfer are you here for? Hand over your Form MTA 6 and original Certificate of Registration first.",
+    "Where is your NIC? Does the exact name spelling and NIC number match what is written on Form MTA 6?",
+    "Have both the seller and buyer signed Form MTA 6, and is the GN or JP attestation seal clearly stamped?",
+    "Show me your valid Annual Revenue Licence and Vehicle Emission Test Certificate — are both still within the valid date?",
+    "Are all your photocopies clear and readable, or do you have any blurred pages?"
+  ],
+  "coach_tips": [
+    "Check every letter of the name and initials across the NIC, Form MTA 6, and CR before leaving home — even a one-letter spelling difference can get you sent back.",
+    "Before queuing, verify both signatures AND the GN/JP official rubber seal are on Form MTA 6.",
+    "Carry the original documents in one folder and clear, uncropped photocopies in another so you can hand them over quickly at the counter.",
+    "If the clerk asks about fees, processing time, or extra forms not listed in your pack, politely ask to confirm at the information counter."
+  ]
+}
