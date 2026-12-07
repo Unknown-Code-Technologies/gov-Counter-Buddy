@@ -1,0 +1,31 @@
+{
+  "name": "Counter Buddy — Sri Lanka Counter Readiness Coach",
+  "short_name": "Counter Buddy",
+  "description": "Voice-first pocket guide and offline Counter Pass checklist for Sri Lankan government counters.",
+  "start_url": "/pass",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fafaf9",
+  "theme_color": "#065f46",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Counter Pass (Offline)",
+      "short_name": "Counter Pass",
+      "url": "/pass"
+    },
+    {
+      "name": "Scan Before You Go",
+      "short_name": "Scan",
+      "url": "/scan"
+    }
+  ]
+}

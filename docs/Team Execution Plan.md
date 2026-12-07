@@ -96,13 +96,13 @@ Ongoing: review every backend merge, and keep the push-to-talk fallback working 
 
 ### Dilsha
 
-- [ ] Thu 3 Dec, 10 PM: install Node and Python and run a hello-world frontend and backend
-- [ ] Fri 4 Dec, 8 PM: UI shell with the Sinhala, Tamil and English toggle and large buttons (runs on a phone browser with mock data)
-- [ ] Sat 5 Dec, 6 PM: camera upload wired to /api/scan (a phone photo returns the issues list; use mocks until the endpoint is live)
-- [ ] Sun 6 Dec, 4 PM: Counter Pass offline screen (loads in airplane mode)
-- [ ] Sun 6 Dec, 6 PM: Decode screen (photo to action card, read aloud)
-- [ ] Sun 6 Dec, 9 PM: Gazette Radar screen (profile in, matches out)
-- [ ] Mon 7 Dec, 3 PM: a Gazette result opens Rehearse Application, with Ashendra
+- [x] Thu 3 Dec, 10 PM: install Node and Python and run a hello-world frontend and backend
+- [x] Fri 4 Dec, 8 PM: UI shell with the Sinhala, Tamil and English toggle and large buttons (runs on a phone browser with mock data)
+- [x] Sat 5 Dec, 6 PM: camera upload wired to /api/scan (a phone photo returns the issues list; use mocks until the endpoint is live)
+- [x] Sun 6 Dec, 4 PM: Counter Pass offline screen (loads in airplane mode)
+- [x] Sun 6 Dec, 6 PM: Decode screen (photo to action card, read aloud)
+- [x] Sun 6 Dec, 9 PM: Gazette Radar screen (profile in, matches out)
+- [x] Mon 7 Dec, 3 PM: a Gazette result opens Rehearse Application, with Ashendra
 - [ ] Tue 8 Dec, 3 PM: fix the top bugs
 - [ ] Wed 9 Dec, 12 PM: clean architecture diagram as a PNG in docs/
 - [ ] Wed 9 Dec, 6 PM: operate the screen during the demo recording

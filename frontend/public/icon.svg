@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Counter Buddy">
+  <rect width="512" height="512" rx="112" fill="#065f46" />
+  <rect x="64" y="64" width="384" height="384" rx="80" fill="#047857" stroke="#34d399" stroke-opacity="0.35" stroke-width="8" />
+  <circle cx="384" cy="128" r="36" fill="#fbbf24" />
+  <path d="M369 128l11 11 21-22" fill="none" stroke="#064e3b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="240" y="318" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="168" font-weight="800" fill="#ffffff" letter-spacing="-6">CB</text>
+</svg>

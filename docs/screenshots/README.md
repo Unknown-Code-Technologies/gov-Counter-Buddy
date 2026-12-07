@@ -26,6 +26,7 @@ Organized by proof category using the naming convention `YYYY-MM-DD_<teammate>_<
 | 2026-12-04 | Ashendra | [2026-12-04_ashendra_credits.png](credits/2026-12-04_ashendra_credits.png) | DevFest Sri Lanka 2026 Dec 4 Builders Hub benefit (`gdp-event-syp2ho`) |
 | 2026-12-04 | Sonal | [2026-12-04_sonal_credits.png](credits/2026-12-04_sonal_credits.png) | DevFest Sri Lanka 2026 Dec 4 credit proof |
 | 2026-12-07 | Ashendra | [2026-12-07_ashendra_credits.png](credits/2026-12-07_ashendra_credits.png) | DevFest Sri Lanka 2026 Dec 7 Builders Hub benefit (`gdp-event-iuvvuc`) |
+| 2026-12-07 | Dilsha | [2026-12-07_dilsha_credits.png](credits/2026-12-07_dilsha_credits.png) | DevFest Sri Lanka 2026 Dec 7 Builders Hub benefit (`gdp-event-67ljau`) |
 
 ## Saved Antigravity Proofs (`antigravity/`)
 
