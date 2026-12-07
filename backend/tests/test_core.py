@@ -38,6 +38,42 @@ def test_mask_addresses() -> None:
     assert "Temple Road" not in masked
     assert "[REDACTED_ADDRESS]" in masked
 
+    street_only_1 = mask_addresses("Temple Road, Kurunegala")
+    assert street_only_1 == "[REDACTED_ADDRESS]"
+
+    street_only_2 = mask_addresses("Office near Galle Road, Colombo 03 today.")
+    assert "Galle Road" not in street_only_2
+    assert "[REDACTED_ADDRESS]" in street_only_2
+
+    normal_prose = "Please bring Form MTA 6 and your NIC to the information counter."
+    assert mask_addresses(normal_prose) == normal_prose
+
+
+def test_uploads_stay_in_memory_without_writing_to_disk(tmp_path, monkeypatch) -> None:
+    """Ensure read_upload_in_memory never creates files on disk."""
+    import asyncio
+    import io
+    from fastapi import UploadFile
+    from app.privacy import ALLOWED_IMAGE_MIME_TYPES, MAX_IMAGE_BYTES, read_upload_in_memory
+
+    before = set(tmp_path.iterdir())
+    fake_upload = UploadFile(
+        filename="sample_nic.jpg",
+        file=io.BytesIO(b"\xff\xd8\xff\xe0fake-jpeg-data"),
+        headers={"content-type": "image/jpeg"},
+    )
+    raw, mime = asyncio.run(
+        read_upload_in_memory(
+            fake_upload,
+            allowed_mime_types=ALLOWED_IMAGE_MIME_TYPES,
+            max_bytes=MAX_IMAGE_BYTES,
+            default_mime_type="image/jpeg",
+        )
+    )
+    assert raw.startswith(b"\xff\xd8\xff\xe0")
+    assert mime == "image/jpeg"
+    assert set(tmp_path.iterdir()) == before
+
 
 def test_logging_filter_redacts_nic_and_address(caplog) -> None:
     logger = logging.getLogger("counter_buddy.test_privacy")

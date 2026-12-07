@@ -30,6 +30,13 @@ ADDRESS_PATTERN = re.compile(
     r"(?:\s*,\s*[a-z0-9\s\-]{2,35})?)",
 )
 
+# Street-only addresses without a "No. XX" prefix (e.g., "Temple Road, Kurunegala", "Galle Road, Colombo 03")
+STREET_ONLY_ADDRESS_PATTERN = re.compile(
+    r"\b(?:[A-Z][a-zA-Z0-9'\-]{1,25}\s+){1,3}"
+    r"(?:Road|Rd\.?|Street|St\.?|Lane|Ln\.?|Avenue|Ave\.?|Mawatha|Mw\.?|Place|Pl\.?|Gardens?|Watte|Watta)\b"
+    r"(?:\s*,\s*[A-Z][a-zA-Z0-9\s\-]{1,30})?",
+)
+
 MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB per image in memory
 MAX_AUDIO_BYTES = 15 * 1024 * 1024  # 15 MB per audio turn in memory
 
@@ -63,8 +70,9 @@ def mask_nic(text: str) -> str:
 
 
 def mask_addresses(text: str) -> str:
-    """Redact street addresses in logs and on-screen previews."""
-    return ADDRESS_PATTERN.sub("[REDACTED_ADDRESS]", text)
+    """Redact street addresses (both numbered and street-only) in logs and previews."""
+    masked = ADDRESS_PATTERN.sub("[REDACTED_ADDRESS]", text)
+    return STREET_ONLY_ADDRESS_PATTERN.sub("[REDACTED_ADDRESS]", masked)
 
 
 def mask_sensitive_text(text: str) -> str:

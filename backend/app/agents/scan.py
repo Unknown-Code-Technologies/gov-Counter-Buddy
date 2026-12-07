@@ -19,6 +19,7 @@ import argparse
 import json
 import logging
 import mimetypes
+from datetime import date
 from pathlib import Path
 
 from google.genai import types
@@ -47,8 +48,10 @@ LANGUAGE_LABELS: dict[LanguageCode, str] = {
 def _build_scan_prompt(pack: ServicePack, language: LanguageCode, image_count: int) -> str:
     lang_style = LANGUAGE_LABELS[language]
     grounded_json = format_pack_grounding(pack)
+    today_iso = date.today().isoformat()
     return f"""You are the Document Auditor for Counter Buddy, a Sri Lankan government counter readiness coach.
 
+Today's date is {today_iso}.
 You are given {image_count} document images uploaded by a citizen preparing for this service.
 You MUST ground every check and rule ONLY in the verified Service Pack JSON below.
 Never invent government fees, form numbers, or extra rules from memory.
@@ -59,16 +62,16 @@ If any detail or rule is missing or says "{CONFIRM_AT_COUNTER_FALLBACK}", tell t
 =============================
 
 Audit instructions:
-1. Perform CROSS-DOCUMENT checks across all {image_count} images:
-   - `name_match`: Compare names and initials across all documents, explicitly catching subtle spelling or transliteration differences (e.g., Perera vs Parera, initials order/omission).
-   - `nic_match`: Compare NIC numbers across all documents (both old 9-digit+V/X and new 12-digit formats).
-   - `signature_present`: Check required signatures and official GN/JP attestation seals (especially on transfer forms such as Form MTA 6 / MTA 8).
-   - `image_clarity`: Flag any blurry, cropped, glared, or unreadable text/numbers/seals.
-   - `expired_or_missing`: Flag any expired dates (compare against validity dates visible on Revenue Licence, Emission Certificate, etc.) or required documents from the Service Pack that are missing from this upload set.
-2. For every problem found, add an item to `issues` using ONLY:
+1. Perform CROSS-DOCUMENT checks strictly across the {image_count} UPLOADED images:
+   - `name_match`: Compare names and initials across all uploaded documents, explicitly catching subtle spelling or transliteration differences (e.g., Perera vs Parera, surname mismatch, initials omission).
+   - `nic_match`: Compare NIC numbers digit-by-digit across all uploaded documents (both old 9-digit+V/X and new 12-digit formats).
+   - `signature_present`: Check required seller/buyer signatures and official GN/JP attestation seals on uploaded transfer forms (e.g., Form MTA 6 / MTA 8).
+   - `image_clarity`: Carefully inspect every uploaded image for blur, out-of-focus text, low resolution, glare, or illegible/unreadable fields (especially on NIC photocopies). If text, names, or NIC digits on an uploaded document are blurry or illegible, ALWAYS report `type: "image_clarity"` and NEVER misclassify blur/illegibility as `expired_or_missing`.
+   - `expired_or_missing`: ONLY report `expired_or_missing` if an UPLOADED document has an expired validity date (earlier than {today_iso}, e.g., an expired Revenue Licence or expired Emission Certificate) or is missing a critical printed field on that uploaded document. NEVER flag other Service Pack documents that were simply not included in this 2-4 photo upload batch (do NOT flag un-uploaded Form MTA 8, CR book, or passport photos as missing).
+2. For every real problem found in the uploaded images, add an item to `issues` using ONLY:
    - `type`: `name_match` | `nic_match` | `signature_present` | `image_clarity` | `expired_or_missing`
    - `severity`: `blocking` (would get rejected at the counter) or `warning` (double-check before leaving home)
-3. Set `overall_status` to `"ready"` ONLY if there are zero issues; otherwise set `"fix_before_you_go"`.
+3. Set `overall_status` to `"ready"` if all uploaded documents are clear, consistent, signed/attested, and valid (zero issues); otherwise set `"fix_before_you_go"`.
 4. Write every issue `message` and `spoken_summary` in {lang_style}.
    Keep `spoken_summary` short (2-3 sentences), practical, and ready to be read aloud.
 5. Put any detected NIC number in `detected_nic` and detected street address in `detected_address` (they will be masked by the privacy layer before returning).
