@@ -1,0 +1,110 @@
+{
+  "id": "gazette-job-application",
+  "titles": {
+    "en": "Government Gazette Job Application",
+    "si": "රජයේ ගැසට් රැකියා අයදුම්පත",
+    "ta": "அரச வர்த்தமானி வேலை விண்ணப்பம்"
+  },
+  "source_url": null,
+  "reference_urls": [],
+  "last_verified": "2026-12-07",
+  "required_documents": [
+    {
+      "id": "gazette_specimen_form",
+      "name": "Completed Application Form (per the specimen in the referenced Gazette notice)",
+      "checks": [
+        "legible",
+        "signed",
+        "exact_post_name_and_code",
+        "submitted_before_closing_date"
+      ],
+      "optional": false,
+      "notes": "Verify whether the specific Gazette notice requires an online portal submission or registered post."
+    },
+    {
+      "id": "nic_copy",
+      "name": "National Identity Card (Original & Certified Copy if requested)",
+      "checks": [
+        "legible",
+        "name_match",
+        "nic_match"
+      ],
+      "optional": false,
+      "notes": null
+    },
+    {
+      "id": "education_certificates",
+      "name": "Educational & Professional Certificates (O/L, A/L, Degree, or Diploma listed in the notice)",
+      "checks": [
+        "legible",
+        "name_match",
+        "matches_notice_qualifications"
+      ],
+      "optional": false,
+      "notes": "Confirm on the cited Gazette page whether certified copies or originals are needed at application vs. interview stage."
+    },
+    {
+      "id": "birth_certificate",
+      "name": "Birth Certificate (for age verification)",
+      "checks": [
+        "legible",
+        "name_match"
+      ],
+      "optional": false,
+      "notes": null
+    },
+    {
+      "id": "grama_niladhari_cert",
+      "name": "Grama Niladhari / Residence or Character Certificate (only if specified in the notice)",
+      "checks": [
+        "signed",
+        "not_expired",
+        "name_match"
+      ],
+      "optional": true,
+      "notes": "Check the referenced Gazette page to confirm if attestation or a residence certificate is required."
+    }
+  ],
+  "counter_steps": [
+    "Check the exact Gazette issue, section, and page reference returned by Gazette Radar before filling your form.",
+    "Verify the closing date, age limit, exam fee, and submission method (registered post, online portal, or counter) directly on that Gazette page.",
+    "Prepare the specimen application neatly, keep certified copies of your NIC, birth certificate, and qualification certificates ready, and confirm any unclear instruction at the information counter or department hotline."
+  ],
+  "key_phrases": {
+    "en": [
+      "Good morning, I am submitting an application for a post advertised in the Government Gazette.",
+      "Could you please confirm the exact closing date, exam fee, and submission counter for this notice?"
+    ],
+    "si": [
+      "ආයුබෝවන්, මම රජයේ ගැසට් පත්‍රයේ පළ වූ රැකියා දැන්වීමකට අයදුම්පතක් භාර දෙන්න ආවේ.",
+      "කරුණාකරලා මේ දැන්වීමේ අවසන් දිනය, විභාග ගාස්තුව සහ භාර දෙන කවුන්ටරය කොහෙද කියලා තහවුරු කරන්න පුළුවන්ද?"
+    ],
+    "ta": [
+      "வணக்கம், அரச வர்த்தமானியில் வெளியான வேலை அறிவிப்பிற்கு விண்ணப்பம் சமர்ப்பிக்க வந்துள்ளேன்.",
+      "இந்த அறிவிப்பிற்கான இறுதித் திகதி, பரீட்சைக் கட்டணம் மற்றும் சமர்ப்பிக்கும் கவுண்டரை உறுதிப்படுத்த முடியுமா?"
+    ]
+  },
+  "common_rejection_reasons": [
+    "Application submitted after the closing date listed in the Gazette notice",
+    "Missing signature or applicant declaration on the specimen application form",
+    "Qualifications or age on certificates do not meet the notice criteria on the closing date",
+    "Name spelling or NIC number mismatch between the application form, NIC, and certificates",
+    "Missing exam fee receipt or required certified copies when specified by the notice"
+  ],
+  "clerk_questions": [
+    "Which specific Gazette notice and post title are you applying for, and have you checked the closing date?",
+    "Do your educational qualifications and age meet the requirements printed on the referenced Gazette page?",
+    "Does your full name and NIC number match exactly across the application form, NIC, and certificates?",
+    "Have you signed the declaration and attached any required certified copies or fee receipt mentioned in the notice?"
+  ],
+  "coach_tips": [
+    "Mention the exact Gazette post title, department, and page reference right away so you can confirm notice-specific requirements quickly.",
+    "Double-check the closing date and whether the notice asks for registered post or counter hand-delivery.",
+    "For any notice-specific exam fee, bank code, or counter number not listed here, confirm at the department's information counter or directly on the cited Gazette page."
+  ],
+  "fee_note": null,
+  "counter_number": null,
+  "fees": null,
+  "processing_time": null,
+  "office_location": null
+}

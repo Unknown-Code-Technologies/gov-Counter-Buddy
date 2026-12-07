@@ -66,8 +66,8 @@ Tick each task when it meets its done-when test.
 - [x] Sat 5 Dec, 6 PM: confirm all four are locked on the portal (hard deadline 11:59 PM)
 - [x] Sat 5 Dec, 9 PM: convert Kaveen's Gazette sheet to gazette-notices.json (JSON validates)
 - [x] Sun 6 Dec, 2 PM: Gazette Matcher endpoint, ranked matches with closing dates and page references
-- [ ] Mon 7 Dec, 12 PM: confirm credits claimed (window ends 7 Dec) and the Antigravity screenshot saved
-- [ ] Mon 7 Dec, 3 PM: a Gazette result opens Rehearse Application, with Dilsha
+- [x] Mon 7 Dec, 12 PM: confirm credits claimed (window ends 7 Dec) and the Antigravity screenshot saved *(Ashendra, Sonal, Kaveen credits + Antigravity screenshot verified in `docs/screenshots/`; confirm Dilsha before midnight)*
+- [-] Mon 7 Dec, 3 PM: a Gazette result opens Rehearse Application, with Dilsha *(backend `packs/gazette-job-application.json` + Gazette→Rehearse API chain verified; UI button awaits Dilsha's `frontend/` merge — `BUG-001`)*
 - [ ] Mon 7 Dec, 9 PM: Gate 2, feature freeze
 - [ ] Tue 8 Dec, 3 PM: help fix the top five bugs
 - [ ] Wed 9 Dec, 12 PM: README and how-you-built-it draft, listing every AI tool used

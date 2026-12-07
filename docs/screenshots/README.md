@@ -12,7 +12,7 @@ Organized by proof category using the naming convention `YYYY-MM-DD_<teammate>_<
 
 ## Required Proofs Checklist
 
-- [x] **Gemini / Cloud credits proofs** (claimed Dec 3–4; window runs through Mon 7 Dec)
+- [x] **Gemini / Cloud credits proofs** (claimed Dec 3–7; window runs through Mon 7 Dec)
 - [x] **Google Antigravity proof** (due before Mon 7 Dec, 12:00 PM)
 - [ ] **Final submission confirmation** (Thu 10 Dec, 3:00 PM)
 
@@ -24,11 +24,14 @@ Organized by proof category using the naming convention `YYYY-MM-DD_<teammate>_<
 | 2026-12-03 | Sonal | [2026-12-03_sonal_credits.png](credits/2026-12-03_sonal_credits.png) | DevFest Sri Lanka 2026 Dec 3 credit proof |
 | 2026-12-03 | Kaveen | [2026-12-03_kaveen_credits.png](credits/2026-12-03_kaveen_credits.png) | DevFest Sri Lanka 2026 Dec 3 credit proof |
 | 2026-12-04 | Ashendra | [2026-12-04_ashendra_credits.png](credits/2026-12-04_ashendra_credits.png) | DevFest Sri Lanka 2026 Dec 4 Builders Hub benefit (`gdp-event-syp2ho`) |
+| 2026-12-04 | Sonal | [2026-12-04_sonal_credits.png](credits/2026-12-04_sonal_credits.png) | DevFest Sri Lanka 2026 Dec 4 credit proof |
+| 2026-12-07 | Ashendra | [2026-12-07_ashendra_credits.png](credits/2026-12-07_ashendra_credits.png) | DevFest Sri Lanka 2026 Dec 7 Builders Hub benefit (`gdp-event-iuvvuc`) |
 
 ## Saved Antigravity Proofs (`antigravity/`)
 
 | Date | Teammate | File | Notes |
 | --- | --- | --- | --- |
 | 2026-12-04 | Ashendra | [2026-12-04_ashendra_antigravity.png](antigravity/2026-12-04_ashendra_antigravity.png) | Google Antigravity IDE open on Counter Buddy repository |
+| 2026-12-07 | Ashendra | [2026-12-07_ashendra_antigravity.png](antigravity/2026-12-07_ashendra_antigravity.png) | Google Antigravity IDE open during Mon 7 Dec Gazette → Rehearse integration & verification |
 
 > **Safety Rule:** Always crop or redact API keys, tokens, or personal credentials before saving any screenshot here.
