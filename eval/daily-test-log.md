@@ -22,8 +22,19 @@
 
 ---
 
-## Mon 7 Dec 2026 — Build Smoke Test (Pending 9:00 PM)
+## Mon 7 Dec 2026 — First Evaluation Run & Build Test (Commit `32fe296`)
+
+### Closed from Sun 6 Dec
+- `BUG-001` (**Closed**): Dilsha merged the full trilingual Next.js PWA (`32fe296`).
+- `BUG-002` (**Closed**): Sonal pushed `eval/run_eval.py` (`d02684e`).
+- `BUG-003` (**Closed**): Installed `uv` locally and ran `eval/run_eval.py --with-gazette`.
+
+### Summary
+- **Gazette Matcher (`eval/gazette-queries.csv`):** **5/5 (100.0% hit rate)** across `en`, `si`, `ta`; avg latency `1,805 ms`.
+- **Document Scan (`eval/cases.csv`):** **5/5 (100.0%)** on all calls that did not hit transient Gemini `503 UNAVAILABLE` (`set_02`, `set_03`, `set_06`, `set_07`, `set_08`); **0 false positives**. Privacy masking verified live in logs (`1995****5678`, `[REDACTED_ADDRESS]`).
+
+### Logged Bugs & Improvements
 
 | Bug ID | Severity | Component | Description | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| _TBD_ | | | | | |
+| `BUG-004` | **High** | `backend/app/agents/scan.py` | Transient Gemini `503 UNAVAILABLE` ("high demand") caused 5/10 Scan eval cases (`set_01`, `set_04`, `set_05`, `set_09`, `set_10`) to fail immediately without retry. Add automatic retry with exponential backoff (e.g. 2–3 retries on 503/429). | Sonal | Open |

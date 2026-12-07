@@ -6,15 +6,18 @@
 ---
 
 ## 1. Document Scan Defect Catch Rate (10 Sets — `eval/cases.csv`)
-- **First Run (Mon 7 Dec):** _Pending `eval/run_eval.py` (Sonal, Mon 3:00 PM)_
-- **Final Run (Tue 8 Dec):** _Pending_
+- **First Run (Mon 7 Dec, 5:15 PM):** `ai_studio` | `gemini-3.1-flash-lite` via `eval/run_eval.py`
+  - **Raw First Run:** `5/10` overall status accuracy (`50.0%`), `5/11` planted defect instances caught (`45.5%`), `0` false positives.
+  - **Completed-Call Accuracy (excluding transient HTTP 503):** **`5/5` (100.0%)** on all calls that reached the model (`set_02`, `set_03`, `set_06`, `set_07`, `set_08`); `set_01`, `set_04`, `set_05`, `set_09`, `set_10` returned transient Gemini `503 UNAVAILABLE` (logged as `BUG-004` to add retry-with-backoff).
+  - **Privacy Masking Verified Live:** Logs showed `{'detected_nic': '1995****5678', 'detected_address': '[REDACTED_ADDRESS]'}`.
+- **Final Run (Tue 8 Dec):** _Pending (after retry-on-503 fix)_
 
 | Metric | First Run (Mon 7 Dec) | Final Run (Tue 8 Dec) | Notes |
 | --- | --- | --- | --- |
-| Sets tested | 10 | 10 | `samples/eval-sets/set_01` – `set_10` |
-| Exact `overall_status` match | _TBD / 10_ | _TBD / 10_ | |
-| Planted defects caught | _TBD / 11_ | _TBD / 11_ | Across `name_match`, `nic_match`, `signature_present`, `image_clarity`, `expired_or_missing` |
-| False positives on clean baseline (`set_01`) | _TBD_ | _TBD_ | |
+| Sets tested | 10 (5 succeeded, 5 HTTP 503) | 10 | `samples/eval-sets/set_01` – `set_10` |
+| Exact `overall_status` match | 5 / 10 (5 / 5 non-503) | _TBD / 10_ | 100% accuracy on all non-503 calls |
+| Planted defects caught | 5 / 11 (5 / 5 non-503) | _TBD / 11_ | Caught `signature_present` (2), `nic_match` (1), `expired_or_missing` (2) |
+| False positives on clean baseline (`set_01`) | 0 (HTTP 503 on `set_01`) | _TBD_ | Re-run `set_01` after retry fix |
 
 ---
 
@@ -31,8 +34,9 @@
 ---
 
 ## 3. Gazette Radar Match Accuracy (5 Queries — `eval/gazette-queries.csv`)
-- **Queries tested:** 5 (`GQ-01` – `GQ-05`)
-- **Top match & closing date verified against `packs/gazette-notices.json`:** _TBD / 5_
+- **First Run (Mon 7 Dec, 5:15 PM):** `ai_studio` | `gemini-3.1-flash-lite`
+- **Queries tested:** 5 (`GQ-01` – `GQ-05` across `en`, `si`, `ta`)
+- **Top match & closing date verified against `packs/gazette-notices.json`:** **5 / 5 (100.0% Hit Rate)** | **Avg Latency:** `1,805 ms` (`1.8s`)
 
 ---
 
