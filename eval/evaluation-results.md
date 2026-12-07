@@ -40,8 +40,10 @@
 
 ---
 
-## 4. Real Phone & Airplane Mode Test (Tue 8 Dec, 8:00 PM)
-- [ ] Mobile browser UI loads cleanly with Sinhala/Tamil fonts
-- [ ] Camera upload works for Scan & Decode
-- [ ] Counter Pass loads offline in **Airplane Mode**
-- [ ] NIC numbers masked in logs and on-screen previews
+## 4. Real Phone & Airplane Mode Test (Pre-Fix Run: Mon 7 Dec, 6:40 PM | Re-Test: Tue 8 Dec, 8:00 PM)
+- [x] Home screen renders cleanly on phone & PC browser (`http://192.168.1.77:3000`)
+- [ ] **FAIL (`BUG-005`):** Backend status stuck on `Checking...` over phone LAN IP (`localhost:8000` default)
+- [ ] **FAIL (`BUG-006`):** Sinhala / Tamil language toggle did not switch UI on phone browser
+- [ ] **FAIL (`BUG-008`):** Camera / photo upload did not work on Scan screen from phone browser
+- [ ] **FAIL (`BUG-007`):** Counter Pass did not load offline in **Airplane Mode** on phone (`http://` LAN + `next dev`)
+- [x] NIC numbers masked in backend logs (`1995****5678`, `[REDACTED_ADDRESS]`) — UI preview masking pending Scan upload fix

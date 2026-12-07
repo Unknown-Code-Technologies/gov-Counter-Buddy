@@ -38,3 +38,7 @@
 | Bug ID | Severity | Component | Description | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
 | `BUG-004` | **High** | `backend/app/agents/scan.py` | Transient Gemini `503 UNAVAILABLE` ("high demand") caused 5/10 Scan eval cases (`set_01`, `set_04`, `set_05`, `set_09`, `set_10`) to fail immediately without retry. Add automatic retry with exponential backoff (e.g. 2–3 retries on 503/429). | Sonal | Open |
+| `BUG-005` | **High** | `frontend/` + `backend/` | Opening the app on a real phone over LAN (`http://192.168.1.77:3000`) stays stuck on `Checking...` because `NEXT_PUBLIC_API_BASE_URL` defaults to `http://localhost:8000` and CORS defaults to `http://localhost:3000`. | Dilsha / Sonal | Open |
+| `BUG-006` | **High** | `frontend/` | Tapping `සිංහල` / `தமிழ்` language toggle on real phone browser did not switch UI labels. | Dilsha | Open |
+| `BUG-007` | **High** | `frontend/` | Counter Pass failed to load offline when Airplane Mode was enabled on a real phone (`http://192.168.1.77:3000` in `next dev`; note mobile browsers require HTTPS or `localhost` for Service Workers + production build). | Dilsha | Open |
+| `BUG-008` | **High** | `frontend/` | Unable to upload photos on the Scan screen from a real phone browser. | Dilsha | Open |
