@@ -1,8 +1,8 @@
-# Counter Buddy — API Contract (v1 — Proposed Lock)
+# Counter Buddy — API Contract (v1 — LOCKED)
 
-> **STATUS: v1 Proposed Lock (Fri 4 Dec 2026) — awaiting Sonal's quick thumbs-up & `GEMINI_LIVE_MODEL` from Gate 1.**
+> **STATUS: v1 LOCKED — All 7 endpoints aligned 1:1 in `backend/app/main.py` & `schemas.py`; Gate 1 locked to Push-to-Talk primary (`POST /api/rehearse/turn`).**
 >
-> Dilsha can build the frontend UI immediately against the concrete mock JSON payloads below until each backend route is live.
+> Dilsha can build the frontend UI immediately against the concrete mock JSON payloads below (or directly against the running FastAPI backend).
 
 ## 1. Base URL, Conventions & Limits
 
@@ -34,7 +34,7 @@ Standard error codes: `INVALID_PACK_ID`, `INVALID_LANGUAGE`, `INVALID_IMAGE_COUN
 - **Dual-mode `google-genai` auth (configured via `.env`):**
   - **Daily Cloud Credit Mode (Vertex AI, Dec 3–7):** Claim each daily 12-hour Google Builders Hub project, enable `aiplatform.googleapis.com`, and set `GOOGLE_GENAI_USE_VERTEXAI=true`, `GOOGLE_CLOUD_PROJECT=<daily_project_id>`, `GOOGLE_CLOUD_LOCATION=global`, `GEMINI_MODEL=gemini-3-flash-preview`.
   - **Bridge / Fallback Mode (AI Studio, between 12h windows & post-Dec 7):** Set `GOOGLE_GENAI_USE_VERTEXAI=false`, `GEMINI_API_KEY=<key>`, `GEMINI_MODEL=gemini-3.1-flash-lite` (or `gemini-3.5-flash` when available).
-- **Live voice model (`WS /ws/rehearse`):** `TBD — Sonal to fill at Gate 1`.
+- **Live voice model (`WS /ws/rehearse`) & Gate 1 Decision:** **Push-to-Talk primary via `POST /api/rehearse/turn`** (verified via `backend/verify_live_api.py`: `gemini-3.1-flash-lite` OK in `815 ms`; all 5 Live WS candidates returned HTTP `403` on the current AI Studio key). `WS /ws/rehearse` stays implemented as optional if a Live-enabled key is configured later.
 - **Audio & Read-Aloud Strategy:**
   - `/api/scan`, `/api/decode`, `/api/gazette/match`, and `/api/rehearse/turn` always return spoken text (`spoken_summary` / `spoken_text` / `reply_text`) so the frontend can read results aloud immediately via browser `speechSynthesis`.
   - `/api/rehearse/turn` additionally supports optional `audio_base64` + `audio_mime_type` (`null` when text-only / browser TTS is used).
@@ -318,5 +318,5 @@ Returns the verified Service Pack JSON (Section 5.5 + Counter Pass `counter_step
 - [x] **Exact mock JSON payloads for Dilsha:** Concrete mock payloads added for all 7 endpoints above.
 - [x] **Active Gemini auth & billing mode:** Dual-mode `.env` locked — **Vertex AI** (`gemini-3-flash-preview`, `global`) during daily Dec 3–7 Builders Hub 12h credit windows, with **AI Studio** (`GEMINI_API_KEY`, `gemini-3.1-flash-lite`) as the zero-downtime bridge between windows and after Dec 7.
 - [x] **Standard Gemini models:** `gemini-3-flash-preview` verified on Vertex AI (`global`); `gemini-3.1-flash-lite` verified on AI Studio (`gemini-3.5-flash` optional upgrade).
-- [ ] **Confirmed Live voice model (`GEMINI_LIVE_MODEL`):** Sonal to record verified Live model & Gate 1 decision.
-- [ ] **Sonal backend sign-off:** Sonal confirms schemas & routes before building `backend/app/schemas.py`.
+- [x] **Gate 1 Live voice vs. fallback (`GEMINI_LIVE_MODEL`):** Locked **Push-to-Talk primary (`POST /api/rehearse/turn`)** after `backend/verify_live_api.py` confirmed HTTP `403` across all 5 Live WS candidates on the current key (`WS /ws/rehearse` kept optional).
+- [x] **Sonal backend sign-off:** All 7 endpoints aligned 1:1 in `backend/app/schemas.py` & `backend/app/main.py` (commit `6bc11ce`).

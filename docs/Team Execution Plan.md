@@ -47,7 +47,7 @@ Times are Sri Lanka local time and are targets for finishing.
 ### Decision & Gate Log
 
 - **Demo Service (Locked Fri 4 Dec by Ashendra, aligned with Kaveen's `samples/`):** `dmt-vehicle-transfer` — **Vehicle Ownership Transfer (Department of Motor Traffic — DMT)**. Primary official source: `https://dmt.gov.lk` (plus official DS MTA 6/8 PDF references: `http://ruwanwella.ds.gov.lk/images/2022/pdf/mta6mta8.pdf` and `http://www.maho.ds.gov.lk/images/PDF/DownloadApplication2026/MortorVehicl/MTA6CC1.pdf`). Kaveen to verify the exact transfer checklist and deep page URL on `dmt.gov.lk` when authoring `packs/dmt-vehicle-transfer.json` (due Fri 6:00 PM), leaving any unconfirmed fee or counter number as `null`.
-- **Gate 1 (Fri 4 Dec, 12:00 PM):** Pending Sonal's Live API voice spike results.
+- **Gate 1 (Fri 4 Dec, 12:00 PM — Recorded 7 Dec from `backend/verify_live_api.py`):** **Locked Push-to-Talk fallback (`POST /api/rehearse/turn` + native Sinhala/Tamil/English TTS + `POST /api/rehearse/report`)** as the primary Rehearse voice path. Live API verification on AI Studio confirmed `gemini-3.1-flash-lite` (`815 ms`), while all 5 Live WS candidates (`gemini-3.1-flash-live-preview`, `gemini-live-2.5-flash-native-audio`, `gemini-2.5-flash-native-audio-preview-12-2025`, `gemini-2.5-flash-native-audio-preview-09-2025`, `gemini-2.0-flash-live-001`) returned WebSocket `HTTP 403`. `WS /ws/rehearse` remains implemented as optional if a Live-enabled key is configured later.
 - **Gate 2 (Mon 7 Dec, 9:00 PM):** Pending feature freeze.
 
 ## 4. Tasks and deadlines by person
@@ -61,13 +61,13 @@ Tick each task when it meets its done-when test.
 - [x] Thu 3 Dec, 10 PM: create the repo (layout in 5.2), open it in Google Antigravity, save the screenshot
 - [x] Thu 3 Dec, 11 PM: choose the demo service and its official source, agreed with Kaveen *(locked: `dmt-vehicle-transfer` via `https://dmt.gov.lk`; Kaveen to verify deep URL in Service Pack v1)*
 - [x] Fri 4 Dec, 10 AM: fix the API contract (5.3) with Sonal, no open questions
-- [ ] Fri 4 Dec, 12 PM: Gate 1 decision, written into this doc
+- [x] Fri 4 Dec, 12 PM: Gate 1 decision, written into this doc *(locked: Push-to-Talk fallback via `POST /api/rehearse/turn`; all 5 Live WS candidates returned HTTP 403)*
 - [x] Fri 4 Dec, 9 PM: Decode endpoint, correct on 3 sample letters
 - [x] Sat 5 Dec, 6 PM: confirm all four are locked on the portal (hard deadline 11:59 PM)
 - [x] Sat 5 Dec, 9 PM: convert Kaveen's Gazette sheet to gazette-notices.json (JSON validates)
 - [x] Sun 6 Dec, 2 PM: Gazette Matcher endpoint, ranked matches with closing dates and page references
-- [ ] Mon 7 Dec, 12 PM: confirm credits claimed (window ends 7 Dec) and the Antigravity screenshot saved
-- [ ] Mon 7 Dec, 3 PM: a Gazette result opens Rehearse Application, with Dilsha
+- [x] Mon 7 Dec, 12 PM: confirm credits claimed (window ends 7 Dec) and the Antigravity screenshot saved *(Ashendra, Sonal, Kaveen credits + Antigravity screenshot verified in `docs/screenshots/`; confirm Dilsha before midnight)*
+- [-] Mon 7 Dec, 3 PM: a Gazette result opens Rehearse Application, with Dilsha *(backend `packs/gazette-job-application.json` + Gazette→Rehearse API chain verified; UI button awaits Dilsha's `frontend/` merge — `BUG-001`)*
 - [ ] Mon 7 Dec, 9 PM: Gate 2, feature freeze
 - [ ] Tue 8 Dec, 3 PM: help fix the top five bugs
 - [ ] Wed 9 Dec, 12 PM: README and how-you-built-it draft, listing every AI tool used

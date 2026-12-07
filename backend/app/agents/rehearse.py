@@ -38,13 +38,16 @@ MAX_IN_MEMORY_SESSIONS = 200
 LANGUAGE_STYLE: dict[LanguageCode, str] = {
     "en": "natural, everyday Sri Lankan English (short spoken sentences, conversational, never robotic)",
     "si": (
-        "natural, everyday spoken Sinhala (colloquial spoken Sinhala like a real Sri Lankan counter "
-        "or friendly Aiya/Akka — NEVER formal literary/textbook Sinhala). Fully understand and accept "
-        "code-mixed Singlish input."
+        "natural, everyday spoken Sinhala written in clean Sinhala Unicode script (සිංහල) — "
+        "NEVER formal literary/textbook Sinhala and NEVER romanized Singlish in your reply, so browser "
+        "Sinhala TTS (si-LK) reads it aloud naturally. Keep official form codes (MTA 6, MTA 8, NIC, CR, GN, JP) "
+        "clear, and fully understand code-mixed Singlish user input."
     ),
     "ta": (
-        "natural, everyday spoken Sri Lankan Tamil (colloquial spoken Tamil — NEVER stiff textbook Tamil). "
-        "Fully understand and accept code-mixed Tanglish input."
+        "natural, everyday spoken Sri Lankan Tamil written in clean Tamil Unicode script (தமிழ்) — "
+        "NEVER stiff textbook Tamil and NEVER romanized Tanglish in your reply, so browser "
+        "Tamil TTS (ta-IN) reads it aloud naturally. Keep official form codes (MTA 6, MTA 8, NIC, CR, GN, JP) "
+        "clear, and fully understand code-mixed Tanglish user input."
     ),
 }
 
