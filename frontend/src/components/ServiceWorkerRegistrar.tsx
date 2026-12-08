@@ -1,36 +1,61 @@
 "use client";
 
 import { useEffect } from "react";
+import { useApp } from "@/context/AppContext";
 
 export default function ServiceWorkerRegistrar() {
+  const { setSwCacheState } = useApp();
+
   useEffect(() => {
-    if (typeof window === "undefined" || !("serviceWorker" in navigator)) {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    // Mobile browsers restrict Service Workers to HTTPS or localhost/127.0.0.1
+    if (!window.isSecureContext) {
+      queueMicrotask(() => {
+        setSwCacheState("insecure_origin");
+      });
+      return;
+    }
+
+    if (!("serviceWorker" in navigator)) {
+      queueMicrotask(() => {
+        setSwCacheState("unsupported");
+      });
       return;
     }
 
     let cancelled = false;
+
+    const handleMessage = (event: MessageEvent) => {
+      if (!cancelled && event.data?.type === "OFFLINE_PASS_READY") {
+        setSwCacheState("ready");
+      }
+    };
+
+    navigator.serviceWorker.addEventListener("message", handleMessage);
 
     const register = async () => {
       try {
         const registration = await navigator.serviceWorker.register("/sw.js", {
           scope: "/",
         });
-        await navigator.serviceWorker.ready;
+        const readyReg = await navigator.serviceWorker.ready;
         if (cancelled) return;
 
-        // Warm core offline routes so Counter Pass loads in Airplane Mode even before visiting /pass
-        if (navigator.onLine) {
-          void Promise.allSettled([
-            fetch("/pass", { credentials: "same-origin" }),
-            fetch("/", { credentials: "same-origin" }),
-          ]);
-        }
+        setSwCacheState("ready");
 
-        void registration.update().catch(() => {
-          // Ignore update check failure when already in Airplane Mode
-        });
+        if (navigator.onLine) {
+          readyReg.active?.postMessage({ type: "WARM_OFFLINE_PASS" });
+          void registration.update().catch(() => {
+            // Ignore update check failure when offline
+          });
+        }
       } catch {
-        // Ignore service worker registration errors in unsupported contexts
+        if (!cancelled) {
+          setSwCacheState("unsupported");
+        }
       }
     };
 
@@ -38,8 +63,9 @@ export default function ServiceWorkerRegistrar() {
 
     return () => {
       cancelled = true;
+      navigator.serviceWorker.removeEventListener("message", handleMessage);
     };
-  }, []);
+  }, [setSwCacheState]);
 
   return null;
 }

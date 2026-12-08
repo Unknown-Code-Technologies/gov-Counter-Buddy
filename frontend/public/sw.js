@@ -1,12 +1,13 @@
-/* Counter Buddy Offline PWA Service Worker
- * Caches the app shell, Next.js static bundles, self-hosted Noto Sans Sinhala/Tamil fonts,
- * and public GET /api/packs JSON so Counter Pass loads reliably in Airplane Mode.
- * Privacy rule: NEVER caches POST/PUT uploads (images or audio stay strictly in memory).
+/* Counter Buddy Offline PWA Service Worker (v2)
+ * Precaches app shell HTML AND every referenced /_next/static/* JS/CSS/woff2 font chunk,
+ * normalizes Next.js RSC route payloads by pathname so client navigations work offline,
+ * and caches public GET /api/packs JSON so Counter Pass loads reliably in Airplane Mode.
+ * Privacy rule: NEVER caches non-GET requests (user photos and audio stay strictly in memory).
  */
 
-const SHELL_CACHE = "counter-buddy-shell-v1";
-const ASSET_CACHE = "counter-buddy-assets-v1";
-const PACK_CACHE = "counter-buddy-packs-v1";
+const SHELL_CACHE = "counter-buddy-shell-v2";
+const ASSET_CACHE = "counter-buddy-assets-v2";
+const PACK_CACHE = "counter-buddy-packs-v2";
 
 const PRECACHE_ROUTES = [
   "/",
@@ -19,23 +20,50 @@ const PRECACHE_ROUTES = [
   "/icon.svg",
 ];
 
+const NEXT_STATIC_URL_RE = /(?:src|href)="(\/_next\/static\/[^"<>]+)"/g;
+
+async function warmOfflineShellAndAssets() {
+  const shellCache = await caches.open(SHELL_CACHE);
+  const assetCache = await caches.open(ASSET_CACHE);
+  const discoveredAssets = new Set();
+
+  await Promise.allSettled(
+    PRECACHE_ROUTES.map(async (route) => {
+      const response = await fetch(route, { cache: "no-cache" });
+      if (!response.ok) return;
+
+      await shellCache.put(route, response.clone());
+
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("text/html")) {
+        const html = await response.text();
+        let match;
+        NEXT_STATIC_URL_RE.lastIndex = 0;
+        while ((match = NEXT_STATIC_URL_RE.exec(html)) !== null) {
+          const assetPath = match[1].replace(/&amp;/g, "&");
+          discoveredAssets.add(assetPath);
+        }
+      }
+    }),
+  );
+
+  if (discoveredAssets.size > 0) {
+    await Promise.allSettled(
+      Array.from(discoveredAssets).map(async (assetUrl) => {
+        const existing = await assetCache.match(assetUrl);
+        if (existing) return;
+        const assetRes = await fetch(assetUrl, { cache: "force-cache" });
+        if (assetRes.ok) {
+          await assetCache.put(assetUrl, assetRes);
+        }
+      }),
+    );
+  }
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(SHELL_CACHE)
-      .then((cache) =>
-        Promise.allSettled(
-          PRECACHE_ROUTES.map((route) =>
-            fetch(route, { cache: "no-cache" }).then((response) => {
-              if (response.ok) {
-                return cache.put(route, response);
-              }
-              return undefined;
-            }),
-          ),
-        ),
-      )
-      .then(() => self.skipWaiting()),
+    warmOfflineShellAndAssets().then(() => self.skipWaiting()),
   );
 });
 
@@ -55,6 +83,18 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "WARM_OFFLINE_PASS") {
+    event.waitUntil(
+      warmOfflineShellAndAssets().then(() => {
+        if (event.source && "postMessage" in event.source) {
+          event.source.postMessage({ type: "OFFLINE_PASS_READY" });
+        }
+      }),
+    );
+  }
+});
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
 
@@ -72,14 +112,27 @@ self.addEventListener("fetch", (event) => {
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            void caches.open(PACK_CACHE).then((cache) => cache.put(request, copy));
+            void caches
+              .open(PACK_CACHE)
+              .then((cache) => cache.put(url.pathname, copy));
           }
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match(request);
+          const packCache = await caches.open(PACK_CACHE);
+          const cached =
+            (await packCache.match(url.pathname)) ||
+            (await packCache.match(request));
           if (cached) return cached;
-          throw new Error("Offline and pack not in cache");
+          return new Response(
+            JSON.stringify({
+              error: { code: "OFFLINE", message: "Device is offline." },
+            }),
+            {
+              status: 503,
+              headers: { "Content-Type": "application/json" },
+            },
+          );
         }),
     );
     return;
@@ -90,10 +143,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Skip Next.js HMR / webpack / turbopack dev streams
+  // Skip Next.js HMR / dev streams and /api/health checks
   if (
     url.pathname.startsWith("/_next/webpack-hmr") ||
-    url.pathname.includes("hot-update")
+    url.pathname.includes("hot-update") ||
+    url.pathname.startsWith("/__nextjs") ||
+    url.pathname === "/api/health"
   ) {
     return;
   }
@@ -108,7 +163,8 @@ self.addEventListener("fetch", (event) => {
   ) {
     event.respondWith(
       caches.open(ASSET_CACHE).then(async (cache) => {
-        const cached = await cache.match(request);
+        const cached =
+          (await cache.match(request)) || (await cache.match(url.pathname));
         const networkFetch = fetch(request)
           .then((response) => {
             if (response.ok) {
@@ -130,13 +186,16 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 3. Page navigations & Next.js RSC route payloads: Network-first with instant offline cache fallback
+  // 3. Page navigations & Next.js RSC route payloads: Network-first with normalized pathname cache fallback
   const isNavigation = request.mode === "navigate";
   const isRscRequest =
     request.headers.get("RSC") === "1" || url.searchParams.has("_rsc");
 
   if (isNavigation || isRscRequest) {
-    const cacheKey = isNavigation ? url.pathname : request;
+    const normalizedKey = isNavigation
+      ? url.pathname
+      : `${url.pathname}::rsc`;
+
     event.respondWith(
       fetch(request)
         .then((response) => {
@@ -144,13 +203,15 @@ self.addEventListener("fetch", (event) => {
             const copy = response.clone();
             void caches
               .open(SHELL_CACHE)
-              .then((cache) => cache.put(cacheKey, copy));
+              .then((cache) => cache.put(normalizedKey, copy));
           }
           return response;
         })
         .catch(async () => {
           const shellCache = await caches.open(SHELL_CACHE);
-          const exact = await shellCache.match(cacheKey);
+          const exact =
+            (await shellCache.match(normalizedKey)) ||
+            (await shellCache.match(request));
           if (exact) return exact;
 
           if (isNavigation) {

@@ -86,6 +86,8 @@ export interface UiStrings {
     backHome: string;
     offlineReadyBadge: string;
     airplaneActiveBadge: string;
+    insecureOriginBadge: string;
+    insecureOriginHint: string;
     progressLabel: string;
     allPackedBadge: string;
     resetChecklist: string;
@@ -305,6 +307,9 @@ export const UI_COPY: Record<Language, UiStrings> = {
       backHome: "Back to Home",
       offlineReadyBadge: "Saved Offline • Airplane Mode Ready",
       airplaneActiveBadge: "Airplane Mode / Offline • Loaded from Phone",
+      insecureOriginBadge: "Checklist Saved • HTTPS Needed for Airplane Reload",
+      insecureOriginHint:
+        "Note: Mobile browsers only register offline Service Workers on HTTPS or localhost. For full Airplane Mode reload on a phone, open via an HTTPS tunnel (or localhost) with npm run build && npm start.",
       progressLabel: "required documents packed",
       allPackedBadge: "Folder Ready",
       resetChecklist: "Reset ticks",
@@ -567,6 +572,9 @@ export const UI_COPY: Record<Language, UiStrings> = {
       backHome: "මුල් පිටුවට",
       offlineReadyBadge: "ඕෆ්ලයින් සුරැකී ඇත • Airplane Mode සූදානම්",
       airplaneActiveBadge: "Airplane Mode ක්‍රියාත්මකයි • දුරකථනයෙන් පූරණය විය",
+      insecureOriginBadge: "ලැයිස්තුව සුරැකී ඇත • Airplane Mode සඳහා HTTPS අවශ්‍යයි",
+      insecureOriginHint:
+        "සටහන: ජංගම බ්‍රව්සර්වල ඕෆ්ලයින් Service Worker ක්‍රියාත්මක වන්නේ HTTPS හෝ localhost මත පමණි. දුරකථනයේ Airplane Mode පරීක්ෂාව සඳහා HTTPS tunnel එකක් (සහ npm run build && npm start) භාවිතා කරන්න.",
       progressLabel: "අත්‍යවශ්‍ය ලේඛන සූදානම්",
       allPackedBadge: "ෆයිල් එක සූදානම්",
       resetChecklist: "ලකුණු මකන්න",
@@ -829,6 +837,9 @@ export const UI_COPY: Record<Language, UiStrings> = {
       backHome: "முகப்புக்குச் செல்லவும்",
       offlineReadyBadge: "ஆஃப்லைனில் சேமிக்கப்பட்டது • Airplane Mode தயார்",
       airplaneActiveBadge: "Airplane Mode செயலில் • தொலைபேசியிலிருந்து ஏற்றப்பட்டது",
+      insecureOriginBadge: "பட்டியல் சேமிக்கப்பட்டது • Airplane Mode-க்கு HTTPS தேவை",
+      insecureOriginHint:
+        "குறிப்பு: மொபைல் உலாவிகளில் ஆஃப்லைன் Service Worker HTTPS அல்லது localhost-இல் மட்டுமே இயங்கும். தொலைபேசியில் Airplane Mode சோதனைக்கு HTTPS tunnel (மற்றும் npm run build && npm start) பயன்படுத்தவும்.",
       progressLabel: "அவசியமான ஆவணங்கள் தயார்",
       allPackedBadge: "கோப்பு தயார்",
       resetChecklist: "குறிகளை அழி",

@@ -131,7 +131,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               title={
                 isUsingMock ? t.home.modeToggleToLive : t.home.modeToggleToMock
               }
-              className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
+              className={`inline-flex min-h-9 cursor-pointer touch-manipulation select-none items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
                 backendStatus === "checking"
                   ? "bg-emerald-800 text-emerald-100"
                   : isUsingMock
@@ -170,7 +170,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
                   type="button"
                   onClick={() => setLanguage(opt.code)}
                   aria-pressed={active}
-                  className={`min-h-11 rounded-lg px-2 py-2 text-sm font-semibold transition ${
+                  data-lang={opt.code}
+                  className={`min-h-11 cursor-pointer touch-manipulation select-none rounded-lg px-2 py-2 text-sm font-semibold transition active:scale-[0.98] ${
                     active
                       ? "bg-white text-emerald-950 shadow-sm"
                       : "text-emerald-100 hover:bg-emerald-800/70"
@@ -210,7 +211,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-xs font-semibold transition ${
+                prefetch={true}
+                className={`flex min-h-14 touch-manipulation select-none flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-xs font-semibold transition ${
                   active
                     ? "bg-emerald-50 text-emerald-900"
                     : "text-slate-600 hover:bg-stone-100 hover:text-slate-900"

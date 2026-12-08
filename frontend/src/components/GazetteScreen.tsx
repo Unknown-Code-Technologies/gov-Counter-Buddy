@@ -35,6 +35,15 @@ export default function GazetteScreen() {
     };
   }, []);
 
+  // Keep active mock gazette result synchronized when language toggle changes
+  useEffect(() => {
+    if (resultSource === "mock") {
+      queueMicrotask(() => {
+        setResult(getMockGazetteResponse(language));
+      });
+    }
+  }, [language, resultSource]);
+
   const stopSpeech = useCallback(() => {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();

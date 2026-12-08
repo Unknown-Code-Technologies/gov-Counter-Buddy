@@ -1,21 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+} from "react";
 import { useApp } from "@/context/AppContext";
 import { ApiError, scanDocuments } from "@/lib/api";
 import { LANGUAGE_OPTIONS, UI_COPY } from "@/lib/i18n";
+import {
+  PhoneImageError,
+  preparePhoneImageForUpload,
+} from "@/lib/imageUtils";
 import { getMockScanResponse } from "@/lib/mocks";
 import { saveLastScanReminder } from "@/lib/offlineStorage";
 import { maskSensitiveText } from "@/lib/privacy";
 import type { ScanResponse } from "@/lib/types";
 
-const ALLOWED_MIME_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
-const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MIN_PHOTOS = 2;
 const MAX_PHOTOS = 4;
 
@@ -37,6 +41,7 @@ export default function ScanScreen() {
   const t = UI_COPY[language];
 
   const [photos, setPhotos] = useState<SelectedPhoto[]>([]);
+  const [isPreparingPhotos, setIsPreparingPhotos] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(false);
@@ -46,13 +51,20 @@ export default function ScanScreen() {
   );
   const [isSpeaking, setIsSpeaking] = useState(false);
 
-  const cameraInputRef = useRef<HTMLInputElement | null>(null);
-  const galleryInputRef = useRef<HTMLInputElement | null>(null);
   const photosRef = useRef<SelectedPhoto[]>([]);
 
   useEffect(() => {
     photosRef.current = photos;
   }, [photos]);
+
+  // Keep active mock scan result synchronized when language toggle changes
+  useEffect(() => {
+    if (resultSource === "mock") {
+      queueMicrotask(() => {
+        setResult(getMockScanResponse(selectedPackId, language));
+      });
+    }
+  }, [language, resultSource, selectedPackId]);
 
   // Clean up object URLs and speech synthesis on unmount
   useEffect(() => {
@@ -95,56 +107,61 @@ export default function ScanScreen() {
   );
 
   const addFiles = useCallback(
-    (fileList: FileList | null) => {
+    async (fileList: FileList | null) => {
       if (!fileList || fileList.length === 0) return;
       setValidationError(null);
       setApiError(null);
 
       const incoming = Array.from(fileList);
-      const validAdditions: SelectedPhoto[] = [];
-      let errorMsg: string | null = null;
-
-      const remainingSlots = MAX_PHOTOS - photos.length;
+      const remainingSlots = MAX_PHOTOS - photosRef.current.length;
       if (remainingSlots <= 0) {
         setValidationError(t.scan.maxReached);
         return;
       }
 
-      for (const file of incoming) {
-        if (validAdditions.length >= remainingSlots) {
-          errorMsg = t.scan.maxReached;
-          break;
-        }
-        const mime = file.type.toLowerCase();
-        const hasValidExt = /\.(jpe?g|png|webp)$/i.test(file.name);
-        if (!ALLOWED_MIME_TYPES.has(mime) && !(mime === "" && hasValidExt)) {
-          errorMsg = t.scan.invalidTypeError;
-          continue;
-        }
-        if (file.size > MAX_FILE_BYTES) {
-          errorMsg = t.scan.fileTooLargeError;
-          continue;
-        }
-        validAdditions.push({
-          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-          file,
-          previewUrl: URL.createObjectURL(file),
-        });
-      }
+      setIsPreparingPhotos(true);
+      const validAdditions: SelectedPhoto[] = [];
+      let errorMsg: string | null = null;
 
-      if (validAdditions.length > 0) {
-        setPhotos((prev) => [...prev, ...validAdditions]);
-      }
-      if (errorMsg) {
-        setValidationError(errorMsg);
+      try {
+        for (const rawFile of incoming) {
+          if (validAdditions.length >= remainingSlots) {
+            errorMsg = t.scan.maxReached;
+            break;
+          }
+          try {
+            const prepared = await preparePhoneImageForUpload(rawFile);
+            validAdditions.push({
+              id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+              file: prepared,
+              previewUrl: URL.createObjectURL(prepared),
+            });
+          } catch (err) {
+            if (err instanceof PhoneImageError && err.kind === "TOO_LARGE") {
+              errorMsg = t.scan.fileTooLargeError;
+            } else {
+              errorMsg = t.scan.invalidTypeError;
+            }
+          }
+        }
+
+        if (validAdditions.length > 0) {
+          setPhotos((prev) => [...prev, ...validAdditions]);
+        }
+        if (errorMsg) {
+          setValidationError(errorMsg);
+        }
+      } finally {
+        setIsPreparingPhotos(false);
       }
     },
-    [photos.length, t.scan],
+    [t.scan],
   );
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    addFiles(event.target.files);
-    // Reset input value so selecting the same photo again works
+    const selectedFiles = event.target.files;
+    void addFiles(selectedFiles);
+    // Reset input value after copying FileList so selecting the same photo again works
     event.target.value = "";
   };
 
@@ -232,7 +249,12 @@ export default function ScanScreen() {
       })
     : [];
 
-  const canSubmit = photos.length >= MIN_PHOTOS && photos.length <= MAX_PHOTOS;
+  const uploadDisabled =
+    photos.length >= MAX_PHOTOS || isScanning || isPreparingPhotos;
+  const canSubmit =
+    photos.length >= MIN_PHOTOS &&
+    photos.length <= MAX_PHOTOS &&
+    !isPreparingPhotos;
 
   return (
     <div className="flex flex-col gap-4">
@@ -261,50 +283,54 @@ export default function ScanScreen() {
         </p>
       </section>
 
-      {/* Hidden File Inputs (Camera + Gallery) */}
-      <input
-        ref={cameraInputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        capture="environment"
-        onChange={handleFileChange}
-        className="sr-only"
-        aria-label={t.scan.takePhotoBtn}
-      />
-      <input
-        ref={galleryInputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        multiple
-        onChange={handleFileChange}
-        className="sr-only"
-        aria-label={t.scan.chooseGalleryBtn}
-      />
-
-      {/* Upload Actions & Photo Grid */}
+      {/* Native Mobile-Compatible Label + File Inputs (Camera & Gallery) */}
       <section className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs">
         <div className="grid grid-cols-1 gap-2.5">
-          <button
-            type="button"
-            disabled={photos.length >= MAX_PHOTOS || isScanning}
-            onClick={() => cameraInputRef.current?.click()}
-            className="flex min-h-14 w-full items-center justify-center gap-2.5 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-50"
+          <label
+            htmlFor="scan-camera-input"
+            aria-disabled={uploadDisabled}
+            className={`relative flex min-h-14 w-full touch-manipulation select-none items-center justify-center gap-2.5 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white shadow-xs transition ${
+              uploadDisabled
+                ? "pointer-events-none cursor-not-allowed opacity-50"
+                : "cursor-pointer hover:bg-emerald-900 active:scale-[0.99]"
+            }`}
           >
+            <input
+              id="scan-camera-input"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              disabled={uploadDisabled}
+              onChange={handleFileChange}
+              className="sr-only"
+            />
             <span aria-hidden="true" className="text-lg">
               📷
             </span>
-            {t.scan.takePhotoBtn}
-          </button>
+            <span>{t.scan.takePhotoBtn}</span>
+          </label>
 
-          <button
-            type="button"
-            disabled={photos.length >= MAX_PHOTOS || isScanning}
-            onClick={() => galleryInputRef.current?.click()}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-emerald-800/20 bg-emerald-50/70 px-4 py-2.5 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-100/70 disabled:cursor-not-allowed disabled:opacity-50"
+          <label
+            htmlFor="scan-gallery-input"
+            aria-disabled={uploadDisabled}
+            className={`relative flex min-h-12 w-full touch-manipulation select-none items-center justify-center gap-2 rounded-xl border-2 border-emerald-800/20 bg-emerald-50/70 px-4 py-2.5 text-sm font-semibold text-emerald-950 transition ${
+              uploadDisabled
+                ? "pointer-events-none cursor-not-allowed opacity-50"
+                : "cursor-pointer hover:bg-emerald-100/70 active:scale-[0.99]"
+            }`}
           >
+            <input
+              id="scan-gallery-input"
+              type="file"
+              accept="image/*"
+              multiple
+              disabled={uploadDisabled}
+              onChange={handleFileChange}
+              className="sr-only"
+            />
             <span aria-hidden="true">🖼️</span>
-            {t.scan.chooseGalleryBtn}
-          </button>
+            <span>{t.scan.chooseGalleryBtn}</span>
+          </label>
         </div>
 
         <div className="mt-3 flex items-center justify-between text-xs text-slate-600">
@@ -318,7 +344,7 @@ export default function ScanScreen() {
             <button
               type="button"
               onClick={handleClearAll}
-              className="font-semibold text-rose-700 hover:underline"
+              className="cursor-pointer touch-manipulation font-semibold text-rose-700 hover:underline"
             >
               {t.scan.clearAll}
             </button>
@@ -348,7 +374,7 @@ export default function ScanScreen() {
                   <button
                     type="button"
                     onClick={() => handleRemovePhoto(photo.id)}
-                    className="shrink-0 font-bold text-rose-700 hover:underline"
+                    className="shrink-0 cursor-pointer touch-manipulation font-bold text-rose-700 hover:underline"
                   >
                     {t.scan.removePhoto}
                   </button>
@@ -383,7 +409,7 @@ export default function ScanScreen() {
             <button
               type="button"
               onClick={runMockResult}
-              className="mt-2.5 inline-flex min-h-10 items-center justify-center rounded-lg bg-rose-800 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-900"
+              className="mt-2.5 inline-flex min-h-10 cursor-pointer touch-manipulation items-center justify-center rounded-lg bg-rose-800 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-900"
             >
               {t.scan.fallbackAction}
             </button>
@@ -396,7 +422,7 @@ export default function ScanScreen() {
             type="button"
             disabled={!canSubmit || isScanning}
             onClick={() => void handleScan()}
-            className="flex min-h-14 w-full items-center justify-center rounded-xl bg-amber-400 px-4 py-3 text-base font-extrabold text-emerald-950 shadow-xs transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-slate-500"
+            className="flex min-h-14 w-full cursor-pointer touch-manipulation items-center justify-center rounded-xl bg-amber-400 px-4 py-3 text-base font-extrabold text-emerald-950 shadow-xs transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-slate-500"
           >
             {isScanning ? t.scan.scanning : t.scan.runLiveScan}
           </button>
@@ -405,7 +431,7 @@ export default function ScanScreen() {
             type="button"
             disabled={isScanning}
             onClick={runMockResult}
-            className="flex min-h-11 w-full items-center justify-center rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-stone-50"
+            className="flex min-h-11 w-full cursor-pointer touch-manipulation items-center justify-center rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-stone-50"
           >
             {t.scan.runMockScan}
           </button>
@@ -446,7 +472,7 @@ export default function ScanScreen() {
               onClick={() =>
                 handleReadAloud(maskSensitiveText(result.spoken_summary))
               }
-              className={`mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+              className={`mt-3 inline-flex min-h-11 cursor-pointer touch-manipulation items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
                 isSpeaking
                   ? "bg-slate-900 text-white"
                   : "bg-white text-slate-900 shadow-xs ring-1 ring-slate-300 hover:bg-stone-50"
@@ -537,6 +563,7 @@ export default function ScanScreen() {
           {/* Grounding Metadata & Counter Pass Link */}
           <Link
             href="/pass"
+            prefetch={true}
             className="flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-800 px-4 py-3 text-xs font-bold text-white transition hover:bg-emerald-900"
           >
             {t.scan.openPassCta}

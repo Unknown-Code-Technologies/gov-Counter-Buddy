@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -29,6 +30,8 @@ import type {
 const LANG_STORAGE_KEY = "counter_buddy_language";
 const PACK_ID_STORAGE_KEY = "counter_buddy_selected_pack";
 
+export type SwCacheState = "pending" | "ready" | "insecure_origin" | "unsupported";
+
 interface AppContextValue {
   language: Language;
   setLanguage: (lang: Language) => void;
@@ -38,6 +41,8 @@ interface AppContextValue {
   activePack: ServicePack;
   packSyncedAt: string | null;
   isBrowserOnline: boolean;
+  swCacheState: SwCacheState;
+  setSwCacheState: (state: SwCacheState) => void;
   backendStatus: "checking" | "live" | "offline";
   health: HealthResponse | null;
   forceMockMode: boolean;
@@ -57,13 +62,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [activePack, setActivePack] = useState<ServicePack>(MOCK_DMT_PACK);
   const [packSyncedAt, setPackSyncedAt] = useState<string | null>(null);
   const [isBrowserOnline, setIsBrowserOnline] = useState<boolean>(true);
+  const [swCacheState, setSwCacheState] = useState<SwCacheState>("pending");
   const [backendStatus, setBackendStatus] = useState<
     "checking" | "live" | "offline"
   >("checking");
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [forceMockMode, setForceMockMode] = useState<boolean>(false);
 
+  // Prevent delayed storage hydration from overwriting an explicit user tap
+  const userToggledLangRef = useRef(false);
+  const userToggledPackRef = useRef(false);
+
   const setLanguage = useCallback((lang: Language) => {
+    userToggledLangRef.current = true;
     setLanguageState(lang);
     try {
       window.localStorage.setItem(LANG_STORAGE_KEY, lang);
@@ -76,7 +87,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setSelectedPackId = useCallback((id: string) => {
+    userToggledPackRef.current = true;
     setSelectedPackIdState(id);
+    // Optimistically switch active pack from cache/mock immediately so offline UI updates instantaneously
+    const cached = loadCachedPack(id);
+    setActivePack(cached.pack ?? getMockPackById(id));
+    setPackSyncedAt(cached.syncedAt);
     try {
       window.localStorage.setItem(PACK_ID_STORAGE_KEY, id);
     } catch {
@@ -96,22 +112,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
       savedPack = null;
     }
 
+    // Seed offline pack cache immediately so bundled packs are always stored locally
+    saveCachedPack(MOCK_DMT_PACK);
+    saveCachedPack(getMockPackById("gazette-job-application"));
+
     const initialOnline =
       typeof navigator !== "undefined" ? navigator.onLine : true;
 
     queueMicrotask(() => {
       setIsBrowserOnline(initialOnline);
-      if (savedLang === "en" || savedLang === "si" || savedLang === "ta") {
+      if (
+        !userToggledLangRef.current &&
+        (savedLang === "en" || savedLang === "si" || savedLang === "ta")
+      ) {
         setLanguageState(savedLang);
         document.documentElement.lang = savedLang;
       }
-      if (savedPack) {
+      if (!userToggledPackRef.current && savedPack) {
         setSelectedPackIdState(savedPack);
+        const cached = loadCachedPack(savedPack);
+        setActivePack(cached.pack ?? getMockPackById(savedPack));
+        setPackSyncedAt(cached.syncedAt);
       }
     });
 
     const handleOnline = () => setIsBrowserOnline(true);
-    const handleOffline = () => setIsBrowserOnline(false);
+    const handleOffline = () => {
+      setIsBrowserOnline(false);
+      setBackendStatus("offline");
+    };
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
     return () => {
@@ -121,6 +150,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const loadBackend = useCallback(async (packId: string) => {
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      const cached = loadCachedPack(packId);
+      return {
+        ok: false as const,
+        fallbackPack: cached.pack ?? getMockPackById(packId),
+        syncedAt: cached.syncedAt,
+      };
+    }
+
     try {
       const [healthData, packList, packDetail] = await Promise.all([
         fetchHealth(),
@@ -205,6 +243,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         activePack,
         packSyncedAt,
         isBrowserOnline,
+        swCacheState,
+        setSwCacheState,
         backendStatus,
         health,
         forceMockMode,

@@ -11,16 +11,13 @@ import {
 import { useApp } from "@/context/AppContext";
 import { ApiError, decodeOfficialLetter } from "@/lib/api";
 import { LANGUAGE_OPTIONS, UI_COPY } from "@/lib/i18n";
+import {
+  PhoneImageError,
+  preparePhoneImageForUpload,
+} from "@/lib/imageUtils";
 import { getMockDecodeResponse } from "@/lib/mocks";
 import { maskSensitiveText } from "@/lib/privacy";
 import type { DecodeResponse } from "@/lib/types";
-
-const ALLOWED_MIME_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
-const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 interface SelectedLetter {
   file: File;
@@ -39,6 +36,7 @@ export default function DecodeScreen() {
   const t = UI_COPY[language];
 
   const [letter, setLetter] = useState<SelectedLetter | null>(null);
+  const [isPreparingPhoto, setIsPreparingPhoto] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
   const [isDecoding, setIsDecoding] = useState(false);
@@ -48,13 +46,20 @@ export default function DecodeScreen() {
   );
   const [isSpeaking, setIsSpeaking] = useState(false);
 
-  const cameraInputRef = useRef<HTMLInputElement | null>(null);
-  const galleryInputRef = useRef<HTMLInputElement | null>(null);
   const letterRef = useRef<SelectedLetter | null>(null);
 
   useEffect(() => {
     letterRef.current = letter;
   }, [letter]);
+
+  // Keep active mock decode result synchronized when language toggle changes
+  useEffect(() => {
+    if (resultSource === "mock") {
+      queueMicrotask(() => {
+        setResult(getMockDecodeResponse(language));
+      });
+    }
+  }, [language, resultSource]);
 
   // Revoke in-memory object URL and cancel speechSynthesis on unmount
   useEffect(() => {
@@ -97,38 +102,40 @@ export default function DecodeScreen() {
   );
 
   const handleSelectFile = useCallback(
-    (fileList: FileList | null) => {
+    async (fileList: FileList | null) => {
       if (!fileList || fileList.length === 0) return;
-      const file = fileList[0];
+      const rawFile = fileList[0];
       setValidationError(null);
       setApiError(null);
+      setIsPreparingPhoto(true);
 
-      const mime = file.type.toLowerCase();
-      const hasValidExt = /\.(jpe?g|png|webp)$/i.test(file.name);
-      if (!ALLOWED_MIME_TYPES.has(mime) && !(mime === "" && hasValidExt)) {
-        setValidationError(t.decode.invalidTypeError);
-        return;
-      }
-      if (file.size > MAX_FILE_BYTES) {
-        setValidationError(t.decode.fileTooLargeError);
-        return;
-      }
-
-      setLetter((prev) => {
-        if (prev) {
-          URL.revokeObjectURL(prev.previewUrl);
+      try {
+        const prepared = await preparePhoneImageForUpload(rawFile);
+        setLetter((prev) => {
+          if (prev) {
+            URL.revokeObjectURL(prev.previewUrl);
+          }
+          return {
+            file: prepared,
+            previewUrl: URL.createObjectURL(prepared),
+          };
+        });
+      } catch (err) {
+        if (err instanceof PhoneImageError && err.kind === "TOO_LARGE") {
+          setValidationError(t.decode.fileTooLargeError);
+        } else {
+          setValidationError(t.decode.invalidTypeError);
         }
-        return {
-          file,
-          previewUrl: URL.createObjectURL(file),
-        };
-      });
+      } finally {
+        setIsPreparingPhoto(false);
+      }
     },
     [t.decode],
   );
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    handleSelectFile(event.target.files);
+    const selectedFiles = event.target.files;
+    void handleSelectFile(selectedFiles);
     event.target.value = "";
   };
 
@@ -192,6 +199,8 @@ export default function DecodeScreen() {
     }
   };
 
+  const uploadDisabled = isDecoding || isPreparingPhoto;
+
   return (
     <div className="flex flex-col gap-4">
       {/* Page Intro */}
@@ -211,49 +220,55 @@ export default function DecodeScreen() {
         </p>
       </section>
 
-      {/* Hidden Single-Image Camera & Gallery Inputs */}
-      <input
-        ref={cameraInputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        capture="environment"
-        onChange={handleFileChange}
-        className="sr-only"
-        aria-label={t.decode.takePhotoBtn}
-      />
-      <input
-        ref={galleryInputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        onChange={handleFileChange}
-        className="sr-only"
-        aria-label={t.decode.chooseGalleryBtn}
-      />
-
-      {/* Upload & Preview Card */}
+      {/* Native Mobile-Compatible Label + File Inputs */}
       <section className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs">
         <div className="grid grid-cols-1 gap-2.5">
-          <button
-            type="button"
-            disabled={isDecoding}
-            onClick={() => cameraInputRef.current?.click()}
-            className="flex min-h-14 w-full items-center justify-center gap-2.5 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-50"
+          <label
+            htmlFor="decode-camera-input"
+            aria-disabled={uploadDisabled}
+            className={`relative flex min-h-14 w-full touch-manipulation select-none items-center justify-center gap-2.5 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white shadow-xs transition ${
+              uploadDisabled
+                ? "pointer-events-none cursor-not-allowed opacity-50"
+                : "cursor-pointer hover:bg-emerald-900 active:scale-[0.99]"
+            }`}
           >
+            <input
+              id="decode-camera-input"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              disabled={uploadDisabled}
+              onChange={handleFileChange}
+              className="sr-only"
+            />
             <span aria-hidden="true" className="text-lg">
               📷
             </span>
-            {t.decode.takePhotoBtn}
-          </button>
+            <span>{t.decode.takePhotoBtn}</span>
+          </label>
 
-          <button
-            type="button"
-            disabled={isDecoding}
-            onClick={() => galleryInputRef.current?.click()}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-emerald-800/20 bg-emerald-50/70 px-4 py-2.5 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-100/70 disabled:cursor-not-allowed disabled:opacity-50"
+          <label
+            htmlFor="decode-gallery-input"
+            aria-disabled={uploadDisabled}
+            className={`relative flex min-h-12 w-full touch-manipulation select-none items-center justify-center gap-2 rounded-xl border-2 border-emerald-800/20 bg-emerald-50/70 px-4 py-2.5 text-sm font-semibold text-emerald-950 transition ${
+              uploadDisabled
+                ? "pointer-events-none cursor-not-allowed opacity-50"
+                : "cursor-pointer hover:bg-emerald-100/70 active:scale-[0.99]"
+            }`}
           >
+            <input
+              id="decode-gallery-input"
+              type="file"
+              accept="image/*"
+              disabled={uploadDisabled}
+              onChange={handleFileChange}
+              className="sr-only"
+            />
             <span aria-hidden="true">📄</span>
-            {letter ? t.decode.replacePhotoBtn : t.decode.chooseGalleryBtn}
-          </button>
+            <span>
+              {letter ? t.decode.replacePhotoBtn : t.decode.chooseGalleryBtn}
+            </span>
+          </label>
         </div>
 
         <p className="mt-2.5 text-[11px] text-slate-500">{t.decode.fileHint}</p>
@@ -265,7 +280,7 @@ export default function DecodeScreen() {
             <img
               src={letter.previewUrl}
               alt="Selected official letter preview"
-              className="max-h-56 w-full object-contain bg-stone-900/5"
+              className="max-h-56 w-full bg-stone-900/5 object-contain"
             />
             <div className="flex items-center justify-between gap-2 bg-white px-3 py-2 text-xs">
               <span className="truncate font-medium text-slate-700">
@@ -274,7 +289,7 @@ export default function DecodeScreen() {
               <button
                 type="button"
                 onClick={handleClear}
-                className="shrink-0 font-bold text-rose-700 hover:underline"
+                className="shrink-0 cursor-pointer touch-manipulation font-bold text-rose-700 hover:underline"
               >
                 {t.decode.clearPhotoBtn}
               </button>
@@ -307,7 +322,7 @@ export default function DecodeScreen() {
             <button
               type="button"
               onClick={runMockDecode}
-              className="mt-2.5 inline-flex min-h-10 items-center justify-center rounded-lg bg-rose-800 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-900"
+              className="mt-2.5 inline-flex min-h-10 cursor-pointer touch-manipulation items-center justify-center rounded-lg bg-rose-800 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-900"
             >
               {t.decode.fallbackAction}
             </button>
@@ -318,9 +333,9 @@ export default function DecodeScreen() {
         <div className="mt-4 flex flex-col gap-2">
           <button
             type="button"
-            disabled={!letter || isDecoding}
+            disabled={!letter || isDecoding || isPreparingPhoto}
             onClick={() => void handleDecode()}
-            className="flex min-h-14 w-full items-center justify-center rounded-xl bg-amber-400 px-4 py-3 text-base font-extrabold text-emerald-950 shadow-xs transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-slate-500"
+            className="flex min-h-14 w-full cursor-pointer touch-manipulation items-center justify-center rounded-xl bg-amber-400 px-4 py-3 text-base font-extrabold text-emerald-950 shadow-xs transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-slate-500"
           >
             {isDecoding ? t.decode.decoding : t.decode.decodeLiveBtn}
           </button>
@@ -329,7 +344,7 @@ export default function DecodeScreen() {
             type="button"
             disabled={isDecoding}
             onClick={runMockDecode}
-            className="flex min-h-11 w-full items-center justify-center rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-stone-50"
+            className="flex min-h-11 w-full cursor-pointer touch-manipulation items-center justify-center rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-stone-50"
           >
             {t.decode.decodeMockBtn}
           </button>
@@ -362,7 +377,7 @@ export default function DecodeScreen() {
               onClick={() =>
                 handleReadAloud(maskSensitiveText(result.spoken_text))
               }
-              className={`mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-extrabold transition ${
+              className={`mt-3 inline-flex min-h-11 w-full cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-extrabold transition ${
                 isSpeaking
                   ? "bg-white text-slate-900"
                   : "bg-amber-400 text-emerald-950 hover:bg-amber-300"

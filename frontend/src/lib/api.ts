@@ -14,9 +14,17 @@ import type {
   TranscriptTurn,
 } from "./types";
 
+/**
+ * Default to same-origin relative `/api/...` paths so Next.js `rewrites()` proxies
+ * requests seamlessly on localhost, real phones over LAN (`http://192.168.x.x:3000`),
+ * and HTTPS tunnels without cross-origin / port-8000 issues.
+ * Set `NEXT_PUBLIC_API_BASE_URL` only if overriding to an external backend host.
+ */
 export const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+  process.env.NEXT_PUBLIC_API_BASE_URL || ""
 ).replace(/\/+$/, "");
+
+const DISCOVERY_TIMEOUT_MS = 5_000;
 
 export class ApiError extends Error {
   code: string;
@@ -27,6 +35,23 @@ export class ApiError extends Error {
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+  }
+}
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, {
+      ...init,
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -51,9 +76,11 @@ async function parseErrorResponse(response: Response): Promise<ApiError> {
 }
 
 export async function fetchHealth(): Promise<HealthResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/health`, {
-    cache: "no-store",
-  });
+  const response = await fetchWithTimeout(
+    `${API_BASE_URL}/api/health`,
+    { cache: "no-store" },
+    DISCOVERY_TIMEOUT_MS,
+  );
   if (!response.ok) {
     throw await parseErrorResponse(response);
   }
@@ -61,9 +88,11 @@ export async function fetchHealth(): Promise<HealthResponse> {
 }
 
 export async function fetchServicePacks(): Promise<ServicePackSummary[]> {
-  const response = await fetch(`${API_BASE_URL}/api/packs`, {
-    cache: "no-store",
-  });
+  const response = await fetchWithTimeout(
+    `${API_BASE_URL}/api/packs`,
+    { cache: "no-store" },
+    DISCOVERY_TIMEOUT_MS,
+  );
   if (!response.ok) {
     throw await parseErrorResponse(response);
   }
@@ -72,9 +101,10 @@ export async function fetchServicePacks(): Promise<ServicePackSummary[]> {
 }
 
 export async function fetchServicePack(packId: string): Promise<ServicePack> {
-  const response = await fetch(
+  const response = await fetchWithTimeout(
     `${API_BASE_URL}/api/packs/${encodeURIComponent(packId)}`,
     { cache: "no-store" },
+    DISCOVERY_TIMEOUT_MS,
   );
   if (!response.ok) {
     throw await parseErrorResponse(response);

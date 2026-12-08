@@ -22,6 +22,7 @@ export default function CounterPassScreen() {
     setSelectedPackId,
     activePack,
     isBrowserOnline,
+    swCacheState,
   } = useApp();
 
   const t = UI_COPY[language];
@@ -162,17 +163,25 @@ export default function CounterPassScreen() {
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold ${
                 !isBrowserOnline
                   ? "bg-amber-400 text-emerald-950"
-                  : "bg-emerald-800 text-emerald-100 ring-1 ring-emerald-400/35"
+                  : swCacheState === "insecure_origin"
+                    ? "bg-amber-300/20 text-amber-100 ring-1 ring-amber-300/40"
+                    : "bg-emerald-800 text-emerald-100 ring-1 ring-emerald-400/35"
               }`}
             >
               <span
                 className={`h-2 w-2 rounded-full ${
-                  !isBrowserOnline ? "bg-emerald-950" : "bg-emerald-300"
+                  !isBrowserOnline
+                    ? "bg-emerald-950"
+                    : swCacheState === "insecure_origin"
+                      ? "bg-amber-300"
+                      : "bg-emerald-300"
                 }`}
               />
               {!isBrowserOnline
                 ? t.pass.airplaneActiveBadge
-                : t.pass.offlineReadyBadge}
+                : swCacheState === "insecure_origin"
+                  ? t.pass.insecureOriginBadge
+                  : t.pass.offlineReadyBadge}
             </span>
           </div>
 
@@ -182,6 +191,12 @@ export default function CounterPassScreen() {
           <p className="mt-1 text-xs leading-relaxed text-emerald-100/95">
             {t.pass.subtitle}
           </p>
+
+          {isBrowserOnline && swCacheState === "insecure_origin" && (
+            <p className="mt-2.5 rounded-xl bg-amber-400/15 p-2.5 text-[11px] leading-relaxed text-amber-100 ring-1 ring-amber-300/30">
+              {t.pass.insecureOriginHint}
+            </p>
+          )}
 
           {/* Service Switcher (works offline using cached/bundled packs) */}
           <div className="mt-3">
