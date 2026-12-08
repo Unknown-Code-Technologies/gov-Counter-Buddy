@@ -48,7 +48,7 @@ Times are Sri Lanka local time and are targets for finishing.
 
 - **Demo Service (Locked Fri 4 Dec by Ashendra, aligned with Kaveen's `samples/`):** `dmt-vehicle-transfer` — **Vehicle Ownership Transfer (Department of Motor Traffic — DMT)**. Primary official source: `https://dmt.gov.lk` (plus official DS MTA 6/8 PDF references: `http://ruwanwella.ds.gov.lk/images/2022/pdf/mta6mta8.pdf` and `http://www.maho.ds.gov.lk/images/PDF/DownloadApplication2026/MortorVehicl/MTA6CC1.pdf`). Kaveen to verify the exact transfer checklist and deep page URL on `dmt.gov.lk` when authoring `packs/dmt-vehicle-transfer.json` (due Fri 6:00 PM), leaving any unconfirmed fee or counter number as `null`.
 - **Gate 1 (Fri 4 Dec, 12:00 PM — Recorded 7 Dec from `backend/verify_live_api.py`):** **Locked Push-to-Talk fallback (`POST /api/rehearse/turn` + native Sinhala/Tamil/English TTS + `POST /api/rehearse/report`)** as the primary Rehearse voice path. Live API verification on AI Studio confirmed `gemini-3.1-flash-lite` (`815 ms`), while all 5 Live WS candidates (`gemini-3.1-flash-live-preview`, `gemini-live-2.5-flash-native-audio`, `gemini-2.5-flash-native-audio-preview-12-2025`, `gemini-2.5-flash-native-audio-preview-09-2025`, `gemini-2.0-flash-live-001`) returned WebSocket `HTTP 403`. `WS /ws/rehearse` remains implemented as optional if a Live-enabled key is configured later.
-- **Gate 2 (Mon 7 Dec, 9:00 PM):** Pending feature freeze.
+- **Gate 2 (Mon 7 Dec, 9:00 PM — Feature Freeze LOCKED):** All **Must** (Service Pack, Scan, Rehearse push-to-talk + report, Counter Pass PWA) and **Should** (Decode, Gazette Radar, Gazette → Rehearse Application) features are merged on `main`. **Cut per cut order:** Cloud Run hosting and Google ADK orchestration (no new features after freeze). **Tue 8 Dec focus:** fix the Top 5 logged bugs (`BUG-004` through `BUG-008` in `eval/daily-test-log.md`), native-speaker review, final evaluation run, and real-phone / airplane-mode re-test.
 
 ## 4. Tasks and deadlines by person
 
@@ -66,9 +66,9 @@ Tick each task when it meets its done-when test.
 - [x] Sat 5 Dec, 6 PM: confirm all four are locked on the portal (hard deadline 11:59 PM)
 - [x] Sat 5 Dec, 9 PM: convert Kaveen's Gazette sheet to gazette-notices.json (JSON validates)
 - [x] Sun 6 Dec, 2 PM: Gazette Matcher endpoint, ranked matches with closing dates and page references
-- [x] Mon 7 Dec, 12 PM: confirm credits claimed (window ends 7 Dec) and the Antigravity screenshot saved *(Ashendra, Sonal, Kaveen credits + Antigravity screenshot verified in `docs/screenshots/`; confirm Dilsha before midnight)*
-- [-] Mon 7 Dec, 3 PM: a Gazette result opens Rehearse Application, with Dilsha *(backend `packs/gazette-job-application.json` + Gazette→Rehearse API chain verified; UI button awaits Dilsha's `frontend/` merge — `BUG-001`)*
-- [ ] Mon 7 Dec, 9 PM: Gate 2, feature freeze
+- [x] Mon 7 Dec, 12 PM: confirm credits claimed (window ends 7 Dec) and the Antigravity screenshot saved *(all 4 teammates' credits: Ashendra, Sonal, Kaveen, Dilsha + Antigravity screenshots verified in `docs/screenshots/`)*
+- [x] Mon 7 Dec, 3 PM: a Gazette result opens Rehearse Application, with Dilsha *(verified across `packs/gazette-job-application.json`, `POST /api/gazette/match` → `/api/rehearse/turn`, and Dilsha's `GazetteScreen.tsx` → `RehearseScreen.tsx` handoff in `32fe296`)*
+- [x] Mon 7 Dec, 9 PM: Gate 2, feature freeze *(all Must + Should features on `main`; Cloud Run & ADK cut; Tue 8 Dec locked to Top 5 bugs `BUG-004`–`BUG-008`)*
 - [ ] Tue 8 Dec, 3 PM: help fix the top five bugs
 - [ ] Wed 9 Dec, 12 PM: README and how-you-built-it draft, listing every AI tool used
 - [ ] Wed 9 Dec, 6 PM: direct the demo recording
@@ -79,16 +79,16 @@ Ongoing: run the daily standup and read Kaveen's test log each evening.
 
 ### Sonal
 
-- [ ] Thu 3 Dec, 10 PM: Live API voice test in Sinhala, Tamil and Singlish (report the model name, what works per language, and the response delay)
-- [ ] Fri 4 Dec, 10 AM: fix the API contract (5.3) with Ashendra
-- [ ] Fri 4 Dec, 12 PM: input to Gate 1 (Live voice or fallback)
-- [ ] Fri 4 Dec, 3 PM: backend skeleton, Service Pack loader, GET /api/packs returning a draft pack
-- [ ] Fri 4 Dec, 10 PM: Scan endpoint v1 (catches the planted defects in the 5 quick samples)
-- [ ] Sat 5 Dec, 1 PM: Rehearse logic in text, clerk and coach (raises the planted rejection reasons)
-- [ ] Sat 5 Dec, 10 PM: Rehearse by voice, Live or fallback (a spoken conversation works end to end)
-- [ ] Sun 6 Dec, 6 PM: rehearse report endpoint (returns a rejection list from a transcript)
-- [ ] Sun 6 Dec, 6 PM: privacy masking in logs and previews (a test shows a masked NIC in the log)
-- [ ] Mon 7 Dec, 3 PM: evaluation runner script (run\_eval.py prints the catch rate)
+- [x] Thu 3 Dec, 10 PM: Live API voice test in Sinhala, Tamil and Singlish (report the model name, what works per language, and the response delay) *(spike run via `backend/verify_live_api.py`; `gemini-3.1-flash-lite` 815 ms OK, Live WS HTTP 403)*
+- [x] Fri 4 Dec, 10 AM: fix the API contract (5.3) with Ashendra
+- [x] Fri 4 Dec, 12 PM: input to Gate 1 (Live voice or fallback) *(locked Push-to-Talk primary)*
+- [x] Fri 4 Dec, 3 PM: backend skeleton, Service Pack loader, GET /api/packs returning a draft pack
+- [x] Fri 4 Dec, 10 PM: Scan endpoint v1 (catches the planted defects in the 5 quick samples)
+- [x] Sat 5 Dec, 1 PM: Rehearse logic in text, clerk and coach (raises the planted rejection reasons)
+- [x] Sat 5 Dec, 10 PM: Rehearse by voice, Live or fallback (a spoken conversation works end to end)
+- [x] Sun 6 Dec, 6 PM: rehearse report endpoint (returns a rejection list from a transcript)
+- [x] Sun 6 Dec, 6 PM: privacy masking in logs and previews (a test shows a masked NIC in the log)
+- [x] Mon 7 Dec, 3 PM: evaluation runner script (run\_eval.py prints the catch rate)
 - [ ] Tue 8 Dec, 3 PM: fix the top bugs
 - [ ] Thu 10 Dec, 12 PM: repo check: public, no secrets, no real personal data
 
@@ -111,16 +111,16 @@ Ongoing: ask Sonal for a review before merging, and use Antigravity for part of 
 
 ### Kaveen
 
-- [ ] Thu 3 Dec, 10 PM: 5 quick fake documents marked SAMPLE for the vision test, saved in samples/
-- [ ] Thu 3 Dec, 11 PM: help Ashendra choose the demo service and confirm its official source
-- [ ] Fri 4 Dec, 6 PM: Service Pack v1 with sources (all fields filled or marked null; Ashendra has reviewed it)
-- [ ] Sat 5 Dec, 12 PM: Gazette notice sheet of about 10 notices (title, department, qualifications, district, closing date, page number)
-- [ ] Sat 5 Dec, 3 PM: 10 fake document sets with planted defects (missing signature, name mismatch, blurry copy, expired date) plus a list of the defects
-- [ ] Sat 5 Dec, 6 PM: 10 voice or text scripts in Sinhala, Tamil and Singlish, and 2 to 3 native-speaker reviewers lined up
-- [ ] Mon 7 Dec, 6 PM: first evaluation run, numbers recorded
+- [x] Thu 3 Dec, 10 PM: 5 quick fake documents marked SAMPLE for the vision test, saved in samples/
+- [x] Thu 3 Dec, 11 PM: help Ashendra choose the demo service and confirm its official source
+- [x] Fri 4 Dec, 6 PM: Service Pack v1 with sources (all fields filled or marked null; Ashendra has reviewed it)
+- [x] Sat 5 Dec, 12 PM: Gazette notice sheet of about 10 notices (title, department, qualifications, district, closing date, page number)
+- [x] Sat 5 Dec, 3 PM: 10 fake document sets with planted defects (missing signature, name mismatch, blurry copy, expired date) plus a list of the defects
+- [x] Sat 5 Dec, 6 PM: 10 voice or text scripts in Sinhala, Tamil and Singlish, and 2 to 3 native-speaker reviewers lined up
+- [x] Mon 7 Dec, 6 PM: first evaluation run, numbers recorded
 - [ ] Tue 8 Dec, 3 PM: native-speaker review sessions, ratings recorded
 - [ ] Tue 8 Dec, 6 PM: final evaluation results, one page of real figures
-- [ ] Tue 8 Dec, 8 PM: test on a real phone and in airplane mode, pass or fail list shared
+- [-] Tue 8 Dec, 8 PM: test on a real phone and in airplane mode, pass or fail list shared *(pre-fix run logged in `eb032ad`; re-test pending `BUG-005`–`BUG-008`)*
 - [ ] Wed 9 Dec, 6 PM: operate the phone during the demo recording
 - [ ] Wed 9 Dec, 9 PM: edit the video and add English subtitles (under 3:00)
 

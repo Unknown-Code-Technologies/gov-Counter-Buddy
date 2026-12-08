@@ -27,6 +27,8 @@ Organized by proof category using the naming convention `YYYY-MM-DD_<teammate>_<
 | 2026-12-04 | Sonal | [2026-12-04_sonal_credits.png](credits/2026-12-04_sonal_credits.png) | DevFest Sri Lanka 2026 Dec 4 credit proof |
 | 2026-12-07 | Ashendra | [2026-12-07_ashendra_credits.png](credits/2026-12-07_ashendra_credits.png) | DevFest Sri Lanka 2026 Dec 7 Builders Hub benefit (`gdp-event-iuvvuc`) |
 | 2026-12-07 | Dilsha | [2026-12-07_dilsha_credits.png](credits/2026-12-07_dilsha_credits.png) | DevFest Sri Lanka 2026 Dec 7 Builders Hub benefit (`gdp-event-67ljau`) |
+| 2026-12-07 | Kaveen | [2026-12-07_kaveen_credits.png](credits/2026-12-07_kaveen_credits.png) | DevFest Sri Lanka 2026 Dec 7 credit proof |
+| 2026-12-07 | Sonal | [2026-12-07_sonal_credits.png](credits/2026-12-07_sonal_credits.png) | DevFest Sri Lanka 2026 Dec 7 credit proof |
 
 ## Saved Antigravity Proofs (`antigravity/`)
 
@@ -34,5 +36,7 @@ Organized by proof category using the naming convention `YYYY-MM-DD_<teammate>_<
 | --- | --- | --- | --- |
 | 2026-12-04 | Ashendra | [2026-12-04_ashendra_antigravity.png](antigravity/2026-12-04_ashendra_antigravity.png) | Google Antigravity IDE open on Counter Buddy repository |
 | 2026-12-07 | Ashendra | [2026-12-07_ashendra_antigravity.png](antigravity/2026-12-07_ashendra_antigravity.png) | Google Antigravity IDE open during Mon 7 Dec Gazette → Rehearse integration & verification |
+| 2026-12-07 | Kaveen | [2026-12-07_kaveen_antigravity.png](antigravity/2026-12-07_kaveen_antigravity.png) | Google Antigravity IDE proof |
+| 2026-12-07 | Sonal | [2026-12-07_sonal_antigravity.png](antigravity/2026-12-07_sonal_antigravity.png) | Google Antigravity IDE proof |
 
 > **Safety Rule:** Always crop or redact API keys, tokens, or personal credentials before saving any screenshot here.
