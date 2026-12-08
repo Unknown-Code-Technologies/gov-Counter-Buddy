@@ -24,7 +24,7 @@ from pathlib import Path
 
 from google.genai import types
 
-from app.gemini_client import get_genai_client, get_standard_model
+from app.gemini_client import generate_content_with_retry, get_genai_client, get_standard_model
 from app.packs import format_pack_grounding, load_service_pack
 from app.privacy import mask_addresses, mask_nic, mask_sensitive_text
 from app.schemas import (
@@ -99,7 +99,8 @@ def scan_documents_in_memory(
     model_name = get_standard_model()
     logger.info("Running Scan v1 on pack=%s language=%s images=%d model=%s", pack.id, language, len(images), model_name)
 
-    response = client.models.generate_content(
+    response = generate_content_with_retry(
+        client,
         model=model_name,
         contents=types.Content(role="user", parts=parts),
         config=types.GenerateContentConfig(

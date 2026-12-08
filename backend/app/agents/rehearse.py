@@ -16,7 +16,13 @@ from dataclasses import dataclass, field
 from fastapi import WebSocket, WebSocketDisconnect
 from google.genai import types
 
-from app.gemini_client import GeminiConfigError, get_genai_client, get_live_model, get_standard_model
+from app.gemini_client import (
+    GeminiConfigError,
+    generate_content_with_retry,
+    get_genai_client,
+    get_live_model,
+    get_standard_model,
+)
 from app.packs import format_pack_grounding, load_service_pack
 from app.privacy import mask_sensitive_text
 from app.schemas import (
@@ -209,7 +215,8 @@ def handle_rehearse_turn(
         bool(audio_bytes),
     )
 
-    response = client.models.generate_content(
+    response = generate_content_with_retry(
+        client,
         model=model_name,
         contents=contents,
         config=types.GenerateContentConfig(
@@ -297,7 +304,8 @@ Rules:
     model_name = get_standard_model()
     logger.info("Generating rehearse report pack=%s lang=%s turns=%d", pack.id, language, len(effective_transcript))
 
-    response = client.models.generate_content(
+    response = generate_content_with_retry(
+        client,
         model=model_name,
         contents=prompt,
         config=types.GenerateContentConfig(

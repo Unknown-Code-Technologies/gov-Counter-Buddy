@@ -72,12 +72,21 @@ app = FastAPI(
     description="Voice-first pocket Aiya/Akka backend for Sri Lankan government counters.",
 )
 
+DEFAULT_LAN_CORS_REGEX = (
+    r"^https?://(localhost|127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|"
+    r"192\.168\.\d{1,3}\.\d{1,3}|"
+    r"172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})(:\d+)?$"
+)
+
 cors_origins_raw = os.getenv("BACKEND_CORS_ORIGINS", "http://localhost:3000")
 cors_origins = [origin.strip() for origin in cors_origins_raw.split(",") if origin.strip()]
+cors_origin_regex = os.getenv("BACKEND_CORS_ORIGIN_REGEX", DEFAULT_LAN_CORS_REGEX).strip() or None
+allow_credentials = "*" not in cors_origins
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
-    allow_credentials=True,
+    allow_origin_regex=cors_origin_regex,
+    allow_credentials=allow_credentials,
     allow_methods=["*"],
     allow_headers=["*"],
 )

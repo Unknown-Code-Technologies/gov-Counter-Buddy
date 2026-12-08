@@ -207,3 +207,87 @@ def test_mask_sensitive_text_combined() -> None:
     out = mask_sensitive_text("NIC 199512345678, No. 45, Temple Road, Kurunegala")
     assert "199512345678" not in out
     assert "Temple Road" not in out
+
+
+def test_gemini_retry_on_503_and_429_with_backoff(monkeypatch) -> None:
+    """BUG-004: Retry transient 503/429 errors with exponential backoff."""
+    from app.gemini_client import generate_content_with_retry
+
+    sleeps: list[float] = []
+    monkeypatch.setattr("app.gemini_client.time.sleep", lambda s: sleeps.append(s))
+
+    attempts = {"count": 0}
+
+    class _FakeModels:
+        def generate_content(self, **_kwargs):
+            attempts["count"] += 1
+            if attempts["count"] == 1:
+                raise RuntimeError("503 UNAVAILABLE: high demand")
+            if attempts["count"] == 2:
+                raise RuntimeError("429 RESOURCE_EXHAUSTED")
+            return {"ok": True}
+
+    class _FakeClient:
+        models = _FakeModels()
+
+    result = generate_content_with_retry(
+        _FakeClient(),  # type: ignore[arg-type]
+        model="gemini-3.1-flash-lite",
+        contents="test",
+        max_retries=3,
+        base_delay_s=1.0,
+    )
+    assert result == {"ok": True}
+    assert attempts["count"] == 3
+    assert sleeps == [1.0, 2.0]
+
+
+def test_gemini_retry_does_not_retry_non_transient_error(monkeypatch) -> None:
+    """BUG-004: Non-transient 400 errors should fail immediately without sleeping."""
+    import pytest
+    from app.gemini_client import generate_content_with_retry
+
+    sleeps: list[float] = []
+    monkeypatch.setattr("app.gemini_client.time.sleep", lambda s: sleeps.append(s))
+    attempts = {"count": 0}
+
+    class _FakeModels:
+        def generate_content(self, **_kwargs):
+            attempts["count"] += 1
+            raise ValueError("400 INVALID_ARGUMENT")
+
+    class _FakeClient:
+        models = _FakeModels()
+
+    with pytest.raises(ValueError, match="400 INVALID_ARGUMENT"):
+        generate_content_with_retry(
+            _FakeClient(),  # type: ignore[arg-type]
+            model="gemini-3.1-flash-lite",
+            contents="test",
+            max_retries=3,
+            base_delay_s=1.0,
+        )
+    assert attempts["count"] == 1
+    assert sleeps == []
+
+
+def test_lan_cors_allows_phone_origins_and_blocks_external() -> None:
+    """BUG-005: Real phone over LAN (e.g., 192.168.1.77:3000) must pass CORS."""
+    lan_origin = "http://192.168.1.77:3000"
+    resp = client.get("/api/health", headers={"Origin": lan_origin})
+    assert resp.status_code == 200
+    assert resp.headers.get("access-control-allow-origin") == lan_origin
+
+    preflight = client.options(
+        "/api/scan",
+        headers={
+            "Origin": "http://10.0.0.15:3000",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert preflight.status_code == 200
+    assert preflight.headers.get("access-control-allow-origin") == "http://10.0.0.15:3000"
+
+    blocked = client.get("/api/health", headers={"Origin": "https://evil.example.com"})
+    assert blocked.status_code == 200
+    assert blocked.headers.get("access-control-allow-origin") is None
