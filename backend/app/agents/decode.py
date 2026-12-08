@@ -24,6 +24,8 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
+from app.gemini_client import generate_content_with_retry
+
 logger = logging.getLogger(__name__)
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB
@@ -203,7 +205,8 @@ def decode_letter(
         active_model,
     )
 
-    response = active_client.models.generate_content(
+    response = generate_content_with_retry(
+        active_client,
         model=active_model,
         contents=[
             types.Part.from_bytes(data=image_bytes, mime_type=mime_type),

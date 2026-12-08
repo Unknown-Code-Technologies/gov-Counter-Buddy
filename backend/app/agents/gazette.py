@@ -27,6 +27,7 @@ from google.genai import types
 from pydantic import BaseModel, Field
 
 from app.agents.decode import mask_sensitive_text
+from app.gemini_client import generate_content_with_retry
 
 logger = logging.getLogger(__name__)
 
@@ -271,7 +272,8 @@ def match_gazette_profile(
         active_model,
     )
 
-    response = active_client.models.generate_content(
+    response = generate_content_with_retry(
+        active_client,
         model=active_model,
         contents=user_prompt,
         config=types.GenerateContentConfig(
