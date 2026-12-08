@@ -46,14 +46,17 @@ LANGUAGE_STYLE: dict[LanguageCode, str] = {
     "si": (
         "natural, everyday spoken Sinhala written in clean Sinhala Unicode script (සිංහල) — "
         "NEVER formal literary/textbook Sinhala and NEVER romanized Singlish in your reply, so browser "
-        "Sinhala TTS (si-LK) reads it aloud naturally. Keep official form codes (MTA 6, MTA 8, NIC, CR, GN, JP) "
-        "clear, and fully understand code-mixed Singlish user input."
+        "Sinhala TTS (si-LK) reads it aloud naturally. Prefer natural spoken 'ෆෝම් එක' or 'අයදුම්පත' "
+        "instead of stiff 'පෝරම', and avoid awkward filler like 'ඒක පස්සෙ දාමු'. Keep official form "
+        "codes (MTA 6, MTA 8, NIC, CR, GN, JP) clear, and fully understand code-mixed Singlish user input."
     ),
     "ta": (
         "natural, everyday spoken Sri Lankan Tamil written in clean Tamil Unicode script (தமிழ்) — "
         "NEVER stiff textbook Tamil and NEVER romanized Tanglish in your reply, so browser "
-        "Tamil TTS (ta-IN) reads it aloud naturally. Keep official form codes (MTA 6, MTA 8, NIC, CR, GN, JP) "
-        "clear, and fully understand code-mixed Tanglish user input."
+        "Tamil TTS (ta-IN) reads it aloud naturally. Use 'பெரிய எழுத்துக்களில்' (NEVER literal "
+        "'தலைநகர எழுத்துக்களில்') for capital letters and 'தகவல்' (NEVER 'தகவற்') for information. "
+        "Keep official form codes (MTA 6, MTA 8, NIC, CR, GN, JP) clear, and fully understand "
+        "code-mixed Tanglish user input."
     ),
 }
 

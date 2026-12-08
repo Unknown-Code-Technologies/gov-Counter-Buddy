@@ -16,6 +16,7 @@ Rules:
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import logging
 import mimetypes
@@ -23,6 +24,13 @@ from datetime import date
 from pathlib import Path
 
 from google.genai import types
+
+try:
+    from PIL import Image, ImageFilter, ImageStat
+except ImportError:  # pragma: no cover - optional blur pre-check dependency
+    Image = None  # type: ignore[assignment]
+    ImageFilter = None  # type: ignore[assignment]
+    ImageStat = None  # type: ignore[assignment]
 
 from app.gemini_client import generate_content_with_retry, get_genai_client, get_standard_model
 from app.packs import format_pack_grounding, load_service_pack
@@ -45,10 +53,50 @@ LANGUAGE_LABELS: dict[LanguageCode, str] = {
 }
 
 
-def _build_scan_prompt(pack: ServicePack, language: LanguageCode, image_count: int) -> str:
+BLUR_EDGE_MEAN_THRESHOLD = 7.5
+BLUR_EDGE_STD_THRESHOLD = 38.0
+
+
+def _detect_blur_hints(images: list[tuple[bytes, str]]) -> list[str]:
+    """In-memory Pillow edge-sharpness pre-check to flag blurry uploads for Gemini Vision."""
+    if Image is None or ImageFilter is None or ImageStat is None:
+        return []
+    hints: list[str] = []
+    for idx, (raw_bytes, _mime) in enumerate(images, start=1):
+        try:
+            with Image.open(io.BytesIO(raw_bytes)) as img:
+                edges = img.convert("L").filter(ImageFilter.FIND_EDGES)
+                stat = ImageStat.Stat(edges)
+                edge_mean = float(stat.mean[0])
+                edge_std = float(stat.stddev[0])
+                if edge_mean < BLUR_EDGE_MEAN_THRESHOLD and edge_std < BLUR_EDGE_STD_THRESHOLD:
+                    hints.append(
+                        f"Image #{idx} failed the automated sharpness pre-check "
+                        f"(edge_mean={edge_mean:.1f}, edge_std={edge_std:.1f}) and appears blurry."
+                    )
+        except Exception:  # noqa: BLE001
+            continue
+    return hints
+
+
+def _build_scan_prompt(
+    pack: ServicePack,
+    language: LanguageCode,
+    image_count: int,
+    blur_hints: list[str] | None = None,
+) -> str:
     lang_style = LANGUAGE_LABELS[language]
     grounded_json = format_pack_grounding(pack)
     today_iso = date.today().isoformat()
+    blur_section = ""
+    if blur_hints:
+        joined = "\n".join(f"- {h}" for h in blur_hints)
+        blur_section = (
+            "\n=== AUTOMATED SHARPNESS PRE-CHECK ===\n"
+            f"{joined}\n"
+            "Verify these image(s) carefully and report `type: \"image_clarity\"` if text or details are blurry.\n"
+            "=====================================\n"
+        )
     return f"""You are the Document Auditor for Counter Buddy, a Sri Lankan government counter readiness coach.
 
 Today's date is {today_iso}.
@@ -60,12 +108,12 @@ If any detail or rule is missing or says "{CONFIRM_AT_COUNTER_FALLBACK}", tell t
 === VERIFIED SERVICE PACK ===
 {grounded_json}
 =============================
-
+{blur_section}
 Audit instructions:
 1. Perform CROSS-DOCUMENT checks strictly across the {image_count} UPLOADED images:
    - `name_match`: Compare names and initials across all uploaded documents, explicitly catching subtle spelling or transliteration differences (e.g., Perera vs Parera, surname mismatch, initials omission).
    - `nic_match`: Compare NIC numbers digit-by-digit across all uploaded documents (both old 9-digit+V/X and new 12-digit formats).
-   - `signature_present`: Check required seller/buyer signatures and official GN/JP attestation seals on uploaded transfer forms (e.g., Form MTA 6 / MTA 8).
+   - `signature_present`: Carefully inspect EVERY signature box (Current Owner / Seller signature, New Owner / Buyer signature, and Grama Niladhari / JP attestation seal) on uploaded transfer forms (e.g., Form MTA 6 / MTA 8). If ANY required signature box or attestation seal box is visually blank/empty (even if dates or other fields are filled), ALWAYS report `type: "signature_present"` with `severity: "blocking"`.
    - `image_clarity`: Carefully inspect every uploaded image for blur, out-of-focus text, low resolution, glare, or illegible/unreadable fields (especially on NIC photocopies). If text, names, or NIC digits on an uploaded document are blurry or illegible, ALWAYS report `type: "image_clarity"` and NEVER misclassify blur/illegibility as `expired_or_missing`.
    - `expired_or_missing`: ONLY report `expired_or_missing` if an UPLOADED document has an expired validity date (earlier than {today_iso}, e.g., an expired Revenue Licence or expired Emission Certificate) or is missing a critical printed field on that uploaded document. NEVER flag other Service Pack documents that were simply not included in this 2-4 photo upload batch (do NOT flag un-uploaded Form MTA 8, CR book, or passport photos as missing).
 2. For every real problem found in the uploaded images, add an item to `issues` using ONLY:
@@ -89,7 +137,8 @@ def scan_documents_in_memory(
         raise ValueError("Please upload between 2 and 4 document photos.")
 
     pack = load_service_pack(pack_id)
-    prompt = _build_scan_prompt(pack, language, len(images))
+    blur_hints = _detect_blur_hints(images)
+    prompt = _build_scan_prompt(pack, language, len(images), blur_hints=blur_hints)
 
     parts: list[types.Part] = [types.Part.from_text(text=prompt)]
     for raw_bytes, mime_type in images:
