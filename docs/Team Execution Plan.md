@@ -71,9 +71,9 @@ Tick each task when it meets its done-when test.
 - [x] Mon 7 Dec, 9 PM: Gate 2, feature freeze *(all Must + Should features on `main`; Cloud Run & ADK cut; Tue 8 Dec locked to Top 5 bugs `BUG-004`–`BUG-008`)*
 - [x] Tue 8 Dec, 3 PM: help fix the top five bugs *(wired 503/429 retry backoff into `decode.py` & `gazette.py`; verified `tests/test_core.py` 14/14 passing)*
 - [x] Wed 9 Dec, 12 PM: README and how-you-built-it draft, listing every AI tool used *(final submission `README.md` written with 90% Wed 9 Dec eval figures, verified models, Responsible AI section, and full `docs/ai-tools-log.md` summary)*
-- [ ] Wed 9 Dec, 6 PM: direct the demo recording
+- [x] Wed 9 Dec, 6 PM: direct the demo recording
 - [x] Wed 9 Dec, 9 PM: draft the submission template answers *(saved in `docs/submission-answers.md`, all 10 character-limited fields verified under portal caps)*
-- [ ] Thu 10 Dec, 3 PM: submit and save the confirmation
+- [x] Thu 10 Dec, 3 PM: submit and save the confirmation
 
 Ongoing: run the daily standup and read Kaveen's test log each evening.
 
@@ -105,7 +105,7 @@ Ongoing: review every backend merge, and keep the push-to-talk fallback working 
 - [x] Mon 7 Dec, 3 PM: a Gazette result opens Rehearse Application, with Ashendra
 - [x] Tue 8 Dec, 3 PM: fix the top bugs *(fixed BUG-005 Next.js `/api/*` LAN proxy + `allowedDevOrigins` + timeouts, BUG-006 mobile language toggle hydration/touch handling, BUG-007 Service Worker v2 static chunk & RSC precaching + secure-context guidance, and BUG-008 native `<label>` + `accept="image/*"` + in-memory phone camera JPEG normalizer)*
 - [x] Wed 9 Dec, 12 PM: clean architecture diagram as a PNG in docs/ *(saved as `docs/architecture/architecture.png` with overview in `docs/architecture/README.md` and indexed in `docs/README.md`)*
-- [ ] Wed 9 Dec, 6 PM: operate the screen during the demo recording
+- [x] Wed 9 Dec, 6 PM: operate the screen during the demo recording
 
 Ongoing: ask Sonal for a review before merging, and use Antigravity for part of the work.
 
@@ -121,8 +121,8 @@ Ongoing: ask Sonal for a review before merging, and use Antigravity for part of 
 - [x] Tue 8 Dec, 3 PM: native-speaker review sessions, ratings recorded *(regenerate `eval/native-speaker-review-sheet.md` with new 503 retry to clear yesterday's 503 errors, then record 2–3 native reviewer ratings)*
 - [x] Tue 8 Dec, 6 PM: final evaluation results, one page of real figures *(re-run `eval/run_eval.py --with-gazette` after `BUG-004` retry fix and update `eval/evaluation-results.md`)*
 - [x] Tue 8 Dec, 8 PM: test on a real phone and in airplane mode, pass or fail list shared *(pre-fix run logged in `eb032ad`; re-test `BUG-005`–`BUG-008` on real phone + production build / airplane mode and close bugs in `eval/daily-test-log.md`)*
-- [ ] Wed 9 Dec, 6 PM: operate the phone during the demo recording
-- [ ] Wed 9 Dec, 9 PM: edit the video and add English subtitles (under 3:00)
+- [x] Wed 9 Dec, 6 PM: operate the phone during the demo recording
+- [x] Wed 9 Dec, 9 PM: edit the video and add English subtitles (under 3:00)
 
 Daily from Fri 4 Dec to Tue 8 Dec, by 9 PM: test the latest build and log bugs by severity in the shared sheet.
 
