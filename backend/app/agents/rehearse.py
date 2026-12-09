@@ -7,11 +7,18 @@ Aligned 1:1 with `docs/api-contract.md` Sections 4.3, 4.4, and 4.5.
 from __future__ import annotations
 
 import asyncio
+import base64
+from concurrent.futures import ThreadPoolExecutor
 import json
 import logging
 import uuid
 from collections import OrderedDict
 from dataclasses import dataclass, field
+
+try:
+    import edge_tts
+except ImportError:  # pragma: no cover - optional server-side neural TTS
+    edge_tts = None  # type: ignore[assignment]
 
 from fastapi import WebSocket, WebSocketDisconnect
 from google.genai import types
@@ -59,6 +66,75 @@ LANGUAGE_STYLE: dict[LanguageCode, str] = {
         "code-mixed Tanglish user input."
     ),
 }
+
+
+TTS_VOICES: dict[tuple[LanguageCode, RehearseMode], str] = {
+    ("si", "clerk"): "si-LK-SameeraNeural",
+    ("si", "coach"): "si-LK-ThiliniNeural",
+    ("ta", "clerk"): "ta-LK-KumarNeural",
+    ("ta", "coach"): "ta-LK-SaranyaNeural",
+    ("en", "clerk"): "en-US-GuyNeural",
+    ("en", "coach"): "en-US-JennyNeural",
+}
+
+
+async def _synthesize_edge_tts_bytes(text: str, voice: str) -> bytes:
+    """Stream MP3 audio bytes from edge-tts strictly in memory (zero disk writes)."""
+    assert edge_tts is not None
+    comm = edge_tts.Communicate(text, voice)
+    chunks: list[bytes] = []
+    async for chunk in comm.stream():
+        if chunk.get("type") == "audio" and chunk.get("data"):
+            chunks.append(chunk["data"])
+    return b"".join(chunks)
+
+
+def synthesize_speech_base64(
+    text: str,
+    language: LanguageCode,
+    mode: RehearseMode,
+    timeout_s: float = 8.0,
+) -> tuple[str | None, str | None]:
+    """Synthesize natural Sinhala/Tamil/English MP3 audio in memory for Rehearse playback.
+
+    Returns (base64_mp3, "audio/mpeg") on success, or (None, None) on fallback so the
+    frontend cleanly falls back to browser speechSynthesis.
+    """
+    if edge_tts is None or not text.strip():
+        return None, None
+
+    voice = TTS_VOICES.get((language, mode), "en-US-JennyNeural")
+
+    def _run_sync() -> bytes:
+        return asyncio.run(
+            asyncio.wait_for(_synthesize_edge_tts_bytes(text, voice), timeout=timeout_s)
+        )
+
+    try:
+        try:
+            asyncio.get_running_loop()
+            in_running_loop = True
+        except RuntimeError:
+            in_running_loop = False
+
+        if in_running_loop:
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                audio_bytes = pool.submit(_run_sync).result(timeout=timeout_s + 2.0)
+        else:
+            audio_bytes = _run_sync()
+
+        if not audio_bytes:
+            return None, None
+        return base64.b64encode(audio_bytes).decode("ascii"), "audio/mpeg"
+    except Exception as exc:  # noqa: BLE001
+        logger.warning(
+            "Server-side TTS fallback (lang=%s mode=%s voice=%s error=%s)",
+            language,
+            mode,
+            voice,
+            type(exc).__name__,
+        )
+        return None, None
 
 
 @dataclass
@@ -242,14 +318,16 @@ def handle_rehearse_turn(
     session.transcript.append(TranscriptTurn(speaker="user", text=final_user_tx or "[Voice message]"))
     session.transcript.append(TranscriptTurn(speaker=mode, text=reply_text))
 
+    audio_b64, audio_mime = synthesize_speech_base64(reply_text, language, mode)
+
     return RehearseTurnResponse(
         session_id=session.session_id,
         mode=mode,
         language=language,
         user_transcript=final_user_tx or None,
         reply_text=reply_text,
-        audio_base64=None,
-        audio_mime_type=None,
+        audio_base64=audio_b64,
+        audio_mime_type=audio_mime,
         suggested_action=parsed.suggested_action,
         turn_number=session.turn_number,
     )

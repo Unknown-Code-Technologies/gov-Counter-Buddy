@@ -31,6 +31,7 @@ from app.agents.rehearse import (
     generate_rehearse_report,
     handle_rehearse_turn,
     handle_rehearse_ws,
+    synthesize_speech_base64,
 )
 from app.agents.scan import scan_documents_in_memory
 from app.gemini_client import (
@@ -253,6 +254,28 @@ async def rehearse_report(body: RehearseReportRequest) -> RehearseReportResponse
         language=body.language,  # type: ignore[arg-type]
         transcript=body.transcript,
         session_id=body.session_id,
+    )
+
+
+@app.post("/api/tts")
+async def text_to_speech(payload: dict[str, str]) -> JSONResponse:
+    text = (payload.get("text") or "").strip()
+    language = (payload.get("language") or "en").strip()
+    mode = (payload.get("mode") or "coach").strip()
+    if language not in SUPPORTED_LANGUAGES:
+        return _error_json(400, "INVALID_LANGUAGE", "Language must be one of: 'en', 'si', 'ta'.")
+    if not text:
+        return _error_json(400, "VALIDATION_ERROR", "Text must not be empty.")
+    effective_mode = "clerk" if mode == "clerk" else "coach"
+    audio_b64, audio_mime = synthesize_speech_base64(
+        mask_sensitive_text(text),
+        language,  # type: ignore[arg-type]
+        effective_mode,  # type: ignore[arg-type]
+        timeout_s=12.0,
+    )
+    return JSONResponse(
+        status_code=200,
+        content={"audio_base64": audio_b64, "audio_mime_type": audio_mime},
     )
 
 

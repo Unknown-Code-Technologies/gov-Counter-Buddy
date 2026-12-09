@@ -13,7 +13,7 @@ Counter Buddy
 
 ### One-line pitch
 ```text
-Counter Buddy is a voice-first pocket Aiya/Akka in Sinhala, Tamil, and English that rehearses Sri Lankan citizens for government counters, cross-checks their documents before they leave home, and matches them to official Gazette opportunities.
+A voice-first Sinhala/Tamil/English AI coach that rehearses Sri Lankan government counter visits and checks documents.
 ```
 
 ### Track
