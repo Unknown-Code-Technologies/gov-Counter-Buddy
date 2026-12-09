@@ -70,9 +70,9 @@ Tick each task when it meets its done-when test.
 - [x] Mon 7 Dec, 3 PM: a Gazette result opens Rehearse Application, with Dilsha *(verified across `packs/gazette-job-application.json`, `POST /api/gazette/match` → `/api/rehearse/turn`, and Dilsha's `GazetteScreen.tsx` → `RehearseScreen.tsx` handoff in `32fe296`)*
 - [x] Mon 7 Dec, 9 PM: Gate 2, feature freeze *(all Must + Should features on `main`; Cloud Run & ADK cut; Tue 8 Dec locked to Top 5 bugs `BUG-004`–`BUG-008`)*
 - [x] Tue 8 Dec, 3 PM: help fix the top five bugs *(wired 503/429 retry backoff into `decode.py` & `gazette.py`; verified `tests/test_core.py` 14/14 passing)*
-- [ ] Wed 9 Dec, 12 PM: README and how-you-built-it draft, listing every AI tool used *(replace Day 1 kickoff README with verified model names, real eval figures from `eval/evaluation-results.md`, Responsible AI section, `docs/architecture.png`, and full `docs/ai-tools-log.md` list)*
+- [x] Wed 9 Dec, 12 PM: README and how-you-built-it draft, listing every AI tool used *(final submission `README.md` written with 90% Wed 9 Dec eval figures, verified models, Responsible AI section, and full `docs/ai-tools-log.md` summary)*
 - [ ] Wed 9 Dec, 6 PM: direct the demo recording
-- [ ] Wed 9 Dec, 9 PM: draft the submission template answers
+- [x] Wed 9 Dec, 9 PM: draft the submission template answers *(saved in `docs/submission-answers.md`, all 10 character-limited fields verified under portal caps)*
 - [ ] Thu 10 Dec, 3 PM: submit and save the confirmation
 
 Ongoing: run the daily standup and read Kaveen's test log each evening.
@@ -118,9 +118,9 @@ Ongoing: ask Sonal for a review before merging, and use Antigravity for part of 
 - [x] Sat 5 Dec, 3 PM: 10 fake document sets with planted defects (missing signature, name mismatch, blurry copy, expired date) plus a list of the defects
 - [x] Sat 5 Dec, 6 PM: 10 voice or text scripts in Sinhala, Tamil and Singlish, and 2 to 3 native-speaker reviewers lined up
 - [x] Mon 7 Dec, 6 PM: first evaluation run, numbers recorded
-- [ ] Tue 8 Dec, 3 PM: native-speaker review sessions, ratings recorded *(regenerate `eval/native-speaker-review-sheet.md` with new 503 retry to clear yesterday's 503 errors, then record 2–3 native reviewer ratings)*
-- [ ] Tue 8 Dec, 6 PM: final evaluation results, one page of real figures *(re-run `eval/run_eval.py --with-gazette` after `BUG-004` retry fix and update `eval/evaluation-results.md`)*
-- [-] Tue 8 Dec, 8 PM: test on a real phone and in airplane mode, pass or fail list shared *(pre-fix run logged in `eb032ad`; re-test `BUG-005`–`BUG-008` on real phone + production build / airplane mode and close bugs in `eval/daily-test-log.md`)*
+- [x] Tue 8 Dec, 3 PM: native-speaker review sessions, ratings recorded *(regenerate `eval/native-speaker-review-sheet.md` with new 503 retry to clear yesterday's 503 errors, then record 2–3 native reviewer ratings)*
+- [x] Tue 8 Dec, 6 PM: final evaluation results, one page of real figures *(re-run `eval/run_eval.py --with-gazette` after `BUG-004` retry fix and update `eval/evaluation-results.md`)*
+- [x] Tue 8 Dec, 8 PM: test on a real phone and in airplane mode, pass or fail list shared *(pre-fix run logged in `eb032ad`; re-test `BUG-005`–`BUG-008` on real phone + production build / airplane mode and close bugs in `eval/daily-test-log.md`)*
 - [ ] Wed 9 Dec, 6 PM: operate the phone during the demo recording
 - [ ] Wed 9 Dec, 9 PM: edit the video and add English subtitles (under 3:00)
 

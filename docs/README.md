@@ -10,6 +10,7 @@ Central index for project plans, API contracts, AI tool logs, architecture diagr
 | [Project Plan.pdf](Project%20Plan.pdf) | Refined build plan, scope cut line, Responsible AI rules, and demo script | Ashendra |
 | [api-contract.md](api-contract.md) | API contract (v1 Proposed Lock), dual-mode auth setup, and mock JSON payloads for Dilsha | Ashendra & Sonal |
 | [ai-tools-log.md](ai-tools-log.md) | Running log of every AI coding tool and model used ("How you built it") | All teammates |
+| [submission-answers.md](submission-answers.md) | Copy-paste answers for every `hack.devfest.lk` submission field, verified against exact character limits | Ashendra |
 
 ## Visual Assets & Proofs
 
