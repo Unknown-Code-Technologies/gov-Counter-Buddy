@@ -234,3 +234,26 @@ export async function fetchRehearseReport(params: {
   }
   return response.json() as Promise<RehearseReportResponse>;
 }
+
+export async function fetchTtsAudio(params: {
+  text: string;
+  language: Language;
+  mode?: RehearseMode;
+}): Promise<{ audio_base64: string | null; audio_mime_type: string | null }> {
+  const response = await fetch(`${API_BASE_URL}/api/tts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      text: params.text,
+      language: params.language,
+      mode: params.mode ?? "coach",
+    }),
+  });
+  if (!response.ok) {
+    return { audio_base64: null, audio_mime_type: null };
+  }
+  return response.json() as Promise<{
+    audio_base64: string | null;
+    audio_mime_type: string | null;
+  }>;
+}

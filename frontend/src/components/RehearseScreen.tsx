@@ -13,6 +13,7 @@ import { useApp } from "@/context/AppContext";
 import {
   ApiError,
   fetchRehearseReport,
+  fetchTtsAudio,
   sendRehearseTurn,
 } from "@/lib/api";
 import { LANGUAGE_OPTIONS, UI_COPY } from "@/lib/i18n";
@@ -74,6 +75,7 @@ export default function RehearseScreen() {
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const htmlAudioRef = useRef<HTMLAudioElement | null>(null);
+  const turnAudioRef = useRef<Record<string, { base64: string; mime: string }>>({});
 
   // Sync pack_id when arriving from Gazette Radar
   useEffect(() => {
@@ -126,13 +128,38 @@ export default function RehearseScreen() {
       }
       stopAllAudio();
 
-      if (audioBase64 && mime) {
-        const audio = new Audio(`data:${mime};base64,${audioBase64}`);
+      const playDataUri = (b64: string, audioMime: string) => {
+        const audio = new Audio(`data:${audioMime};base64,${b64}`);
         htmlAudioRef.current = audio;
         setSpeakingId(id);
         audio.onended = () => setSpeakingId(null);
         audio.onerror = () => setSpeakingId(null);
         void audio.play().catch(() => setSpeakingId(null));
+      };
+
+      const cached = turnAudioRef.current[id];
+      const effectiveB64 = audioBase64 || cached?.base64;
+      const effectiveMime = mime || cached?.mime;
+      if (effectiveB64 && effectiveMime) {
+        playDataUri(effectiveB64, effectiveMime);
+        return;
+      }
+
+      if (!isUsingMock && (language === "si" || language === "ta")) {
+        setSpeakingId(id);
+        void fetchTtsAudio({ text, language, mode })
+          .then((tts) => {
+            if (tts.audio_base64 && tts.audio_mime_type) {
+              turnAudioRef.current[id] = {
+                base64: tts.audio_base64,
+                mime: tts.audio_mime_type,
+              };
+              playDataUri(tts.audio_base64, tts.audio_mime_type);
+            } else {
+              setSpeakingId(null);
+            }
+          })
+          .catch(() => setSpeakingId(null));
         return;
       }
 
@@ -147,7 +174,7 @@ export default function RehearseScreen() {
       setSpeakingId(id);
       window.speechSynthesis.speak(utterance);
     },
-    [language, speakingId, stopAllAudio],
+    [isUsingMock, language, mode, speakingId, stopAllAudio],
   );
 
   const appendTurnResult = useCallback(
@@ -171,8 +198,14 @@ export default function RehearseScreen() {
           { speaker: "user", text: safeUser },
           { speaker: params.turnMode, text: safeReply },
         ];
+        const msgId = `turn-${nextTurns.length - 1}`;
+        if (params.audioBase64 && params.audioMime) {
+          turnAudioRef.current[msgId] = {
+            base64: params.audioBase64,
+            mime: params.audioMime,
+          };
+        }
         if (autoSpeak) {
-          const msgId = `turn-${nextTurns.length - 1}`;
           queueMicrotask(() => {
             speakText(safeReply, msgId, params.audioBase64, params.audioMime);
           });
@@ -686,9 +719,15 @@ export default function RehearseScreen() {
                       <div className="mt-2 flex justify-end">
                         <button
                           type="button"
-                          onClick={() =>
-                            speakText(maskSensitiveText(turn.text), msgId)
-                          }
+                          onClick={() => {
+                            const saved = turnAudioRef.current[msgId];
+                            speakText(
+                              maskSensitiveText(turn.text),
+                              msgId,
+                              saved?.base64,
+                              saved?.mime,
+                            );
+                          }}
                           className={`inline-flex min-h-8 items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
                             isPlaying
                               ? "bg-slate-900 text-white"
