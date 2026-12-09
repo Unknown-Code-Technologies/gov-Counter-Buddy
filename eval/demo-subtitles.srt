@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:08,500
+Every day in Sri Lanka, citizens lose hours in government queues over one missing signature or spelling mismatch.
+
+2
+00:00:08,500 --> 00:00:25,000
+Meet Counter Buddy — your voice-first pocket Aiya/Akka that prepares you in Sinhala, Tamil, or English before you stand in line.
+
+3
+00:00:25,000 --> 00:00:48,000
+In Strict Clerk mode, Counter Buddy rehearses the real counter questions grounded strictly in our verified DMT Service Pack — never hallucinating fees.
+
+4
+00:00:48,000 --> 00:01:10,000
+Switch to Coach mode to hear calmly in everyday spoken Sinhala or Tamil exactly what to fix before you go, plus a clear readiness report.
+
+5
+00:01:10,000 --> 00:01:32,000
+Scan Before You Go cross-checks your documents against each other — catching name mismatches, missing signatures, and expired licences aloud.
+
+6
+00:01:32,000 --> 00:01:50,000
+Decode Official Letters turns any government letter photo into a 3-point action card with clear deadlines, read aloud in your language.
+
+7
+00:01:50,000 --> 00:02:03,000
+Gazette Radar matches your skills to real Government Gazette notices with exact page references and closing dates.
+
+8
+00:02:03,000 --> 00:02:15,000
+And Counter Pass caches your verified checklist and key phrases offline — working even in Airplane Mode.
+
+9
+00:02:15,000 --> 00:02:29,000
+Every new government service is just a new Service Pack JSON with zero code changes. Uploads stay in memory only, and NICs are masked in logs.
+
+10
+00:02:29,000 --> 00:02:45,000
+In our real tests: 90% scan accuracy with zero false positives, 5/5 Gazette matches, and 4.56/5 native-speaker naturalness. Counter Buddy — ready before you queue.

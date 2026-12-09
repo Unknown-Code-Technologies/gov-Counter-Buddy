@@ -10,18 +10,17 @@
   - **Raw First Run:** `5/10` overall status accuracy (`50.0%`), `5/11` planted defect instances caught (`45.5%`), `0` false positives.
   - **Completed-Call Accuracy (excluding transient HTTP 503):** **`5/5` (100.0%)** on all calls that reached the model (`set_02`, `set_03`, `set_06`, `set_07`, `set_08`); `set_01`, `set_04`, `set_05`, `set_09`, `set_10` returned transient Gemini `503 UNAVAILABLE` (logged as `BUG-004` to add retry-with-backoff).
   - **Privacy Masking Verified Live:** Logs showed `{'detected_nic': '1995****5678', 'detected_address': '[REDACTED_ADDRESS]'}`.
-- **Final Run (Tue 8 Dec, 7:40 PM):** `ai_studio` | `gemini-3.5-flash-lite` (10/10 HTTP `200 OK`, zero 503 errors)
-  - **Overall Status Accuracy:** **`8/10` (`80.0%`)**
-  - **Planted Defect Catch Rate:** **`9/11` defect instances (`81.8%`)** — including `set_03` (missing GN/JP attestation), `set_04` (`Perera`/`Parera`), `set_05` (`Perera`/`Bandara`), `set_06` (NIC digit mismatch), `set_07` & `set_08` (expired documents), and `set_10` (all 3 multi-defects caught!).
+- **Final Run (Wed 9 Dec, 11:39 AM — Post-Fix `a7797f0`):** `ai_studio` | `gemini-3.5-flash-lite` (10/10 HTTP `200 OK`, zero 503 errors)
+  - **Overall Status Accuracy:** **`9/10` (`90.0%`)** — up from `8/10` (`80.0%`) after `a7797f0` fixed `set_02` (missing seller/buyer signatures)!
+  - **Planted Defect Catch Rate:** **`9/11` defect instances (`81.8%`)** — `set_01` through `set_08` all **100% PASS**; `set_10` flagged `fix_before_you_go` catching 2/3 multi-defects.
   - **Clean Baseline (`set_01`):** **`1/1` PASS (`0` false positives)**.
-  - **Honest Misses (2 FN — Next-Step Improvement):** Missed `set_02` (empty signature boxes on printed mock) and `set_09` (mild Gaussian-blur NIC) — next step is adding a lightweight OpenCV/Laplacian blur pre-check before Gemini Vision.
-  - **Average Latency:** `7,969 ms` (`~8.0s` per 4-image scan).
+  - **Average Latency:** **`3,630 ms` (`3.6s`)** per 4-image scan (down from `8.0s`).
 
-| Metric | First Run (Mon 7 Dec) | Final Run (Tue 8 Dec — `gemini-3.5-flash-lite`) | Notes |
+| Metric | First Run (Mon 7 Dec) | Final Run (Wed 9 Dec — `gemini-3.5-flash-lite`) | Notes |
 | --- | --- | --- | --- |
 | Sets tested | 10 (5 succeeded, 5 HTTP 503) | **10 / 10 (`200 OK`)** | `samples/eval-sets/set_01` – `set_10` |
-| Exact `overall_status` match | 5 / 10 (5 / 5 non-503) | **8 / 10 (`80.0%`)** | Clean baseline `set_01` + 7/9 defect sets |
-| Planted defects caught | 5 / 11 (5 / 5 non-503) | **9 / 11 (`81.8%`)** | All 3 multi-defects caught in `set_10` |
+| Exact `overall_status` match | 5 / 10 (5 / 5 non-503) | **9 / 10 (`90.0%`)** | Clean baseline `set_01` + 8/9 defect sets (`set_02` fixed in `a7797f0`) |
+| Planted defects caught | 5 / 11 (5 / 5 non-503) | **9 / 11 (`81.8%`)** | Avg latency improved to `3.6s` |
 | False positives on clean baseline (`set_01`) | 0 (HTTP 503 on `set_01`) | **0 (`1/1` PASS)** | Zero false positives across all 10 sets |
 
 ---
