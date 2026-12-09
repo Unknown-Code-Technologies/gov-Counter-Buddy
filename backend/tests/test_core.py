@@ -291,3 +291,24 @@ def test_lan_cors_allows_phone_origins_and_blocks_external() -> None:
     blocked = client.get("/api/health", headers={"Origin": "https://evil.example.com"})
     assert blocked.status_code == 200
     assert blocked.headers.get("access-control-allow-origin") is None
+
+
+def test_tts_endpoint_validation() -> None:
+    bad_lang = client.post("/api/tts", json={"text": "Hello", "language": "fr"})
+    assert bad_lang.status_code == 400
+    assert bad_lang.json()["error"]["code"] == "INVALID_LANGUAGE"
+
+    empty_text = client.post("/api/tts", json={"text": "   ", "language": "si"})
+    assert empty_text.status_code == 400
+    assert empty_text.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_ws_rehearse_graceful_fallback_error_when_live_model_unset(monkeypatch) -> None:
+    monkeypatch.setenv("GEMINI_LIVE_MODEL", "")
+    with client.websocket_connect(
+        "/ws/rehearse?pack_id=dmt-vehicle-transfer&mode=clerk&language=si"
+    ) as ws:
+        msg = ws.receive_json()
+        assert msg["type"] == "error"
+        assert msg["code"] == "AI_PROVIDER_ERROR"
+        assert "rehearse/turn" in msg["message"]
