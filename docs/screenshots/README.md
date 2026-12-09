@@ -38,5 +38,6 @@ Organized by proof category using the naming convention `YYYY-MM-DD_<teammate>_<
 | 2026-12-07 | Ashendra | [2026-12-07_ashendra_antigravity.png](antigravity/2026-12-07_ashendra_antigravity.png) | Google Antigravity IDE open during Mon 7 Dec Gazette → Rehearse integration & verification |
 | 2026-12-07 | Kaveen | [2026-12-07_kaveen_antigravity.png](antigravity/2026-12-07_kaveen_antigravity.png) | Google Antigravity IDE proof |
 | 2026-12-07 | Sonal | [2026-12-07_sonal_antigravity.png](antigravity/2026-12-07_sonal_antigravity.png) | Google Antigravity IDE proof |
+| 2026-12-09 | Dilsha | [2026-12-09_dilsha_antigravity.png](antigravity/2026-12-09_dilsha_antigravity.png) | Google Antigravity IDE open during frontend PWA & bug-fix verification |
 
 > **Safety Rule:** Always crop or redact API keys, tokens, or personal credentials before saving any screenshot here.

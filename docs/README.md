@@ -15,4 +15,4 @@ Central index for project plans, API contracts, AI tool logs, architecture diagr
 ## Visual Assets & Proofs
 
 - [screenshots/](screenshots/README.md) — Indexed submission proofs organized into `credits/`, `antigravity/`, and `submission/`.
-- **Architecture diagram PNG** *(coming Wed 9 Dec, 12:00 PM — owner: Dilsha)* — save directly under `docs/` (e.g., `docs/architecture.png`).
+- [architecture/](architecture/README.md) — System architecture overview and exported PNG diagram ([architecture/architecture.png](architecture/architecture.png), owner: Dilsha).

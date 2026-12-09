@@ -104,7 +104,7 @@ Ongoing: review every backend merge, and keep the push-to-talk fallback working 
 - [x] Sun 6 Dec, 9 PM: Gazette Radar screen (profile in, matches out)
 - [x] Mon 7 Dec, 3 PM: a Gazette result opens Rehearse Application, with Ashendra
 - [x] Tue 8 Dec, 3 PM: fix the top bugs *(fixed BUG-005 Next.js `/api/*` LAN proxy + `allowedDevOrigins` + timeouts, BUG-006 mobile language toggle hydration/touch handling, BUG-007 Service Worker v2 static chunk & RSC precaching + secure-context guidance, and BUG-008 native `<label>` + `accept="image/*"` + in-memory phone camera JPEG normalizer)*
-- [ ] Wed 9 Dec, 12 PM: clean architecture diagram as a PNG in docs/ *(save as `docs/architecture.png` showing UI/PWA, privacy layer, router & 4 agents, Service Pack store + dotted arrow for future packs; link in `docs/README.md`)*
+- [x] Wed 9 Dec, 12 PM: clean architecture diagram as a PNG in docs/ *(saved as `docs/architecture/architecture.png` with overview in `docs/architecture/README.md` and indexed in `docs/README.md`)*
 - [ ] Wed 9 Dec, 6 PM: operate the screen during the demo recording
 
 Ongoing: ask Sonal for a review before merging, and use Antigravity for part of the work.
