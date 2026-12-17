@@ -79,7 +79,7 @@ TTS_VOICES: dict[tuple[LanguageCode, RehearseMode], str] = {
 }
 
 TTS_RATES: dict[LanguageCode, str] = {
-    "si": "-6%",
+    "si": "-8%",
     "ta": "-4%",
     "en": "+0%",
 }
@@ -88,6 +88,65 @@ _MARKDOWN_RE = re.compile(r"[*_`~#]+")
 _MASKED_NIC_RE = re.compile(r"\b\d{2,4}\*{4,5}\d{2,4}[vVxX]?\b")
 _LATIN_PAREN_GLOSS_RE = re.compile(r"\s*\([A-Za-z0-9\s/,'\-]{2,50}\)")
 _WHITESPACE_RE = re.compile(r"\s+")
+_SI_DIGIT_RE = re.compile(r"(?<!\d)(\d{1,3})(ක්|වෙනි|දෙනා|ට|න්)?(?!\d)")
+
+_SI_NUMBERS_0_TO_19 = [
+    "බිංදුව", "එක", "දෙක", "තුන", "හතර", "පහ", "හය", "හත", "අට", "නවය",
+    "දහය", "එකොළහ", "දොළහ", "දහතුන", "දහහතර", "පහළොව", "දහසය", "දහහත", "දහඅට", "දහනවය",
+]
+_SI_TENS = {
+    20: "විස්ස",
+    30: "තිහ",
+    40: "හතළිහ",
+    50: "පනහ",
+    60: "හැට",
+    70: "හැත්තෑව",
+    80: "අසූව",
+    90: "අනූව",
+}
+_SI_TENS_PREFIX = {
+    20: "විසි",
+    30: "තිස්",
+    40: "හතළිස්",
+    50: "පනස්",
+    60: "හැට",
+    70: "හැත්තෑ",
+    80: "අසූ",
+    90: "අනූ",
+}
+
+
+def _sinhala_number_word(n: int) -> str:
+    if 0 <= n < 20:
+        return _SI_NUMBERS_0_TO_19[n]
+    if n < 100:
+        tens = (n // 10) * 10
+        rem = n % 10
+        if rem == 0:
+            return _SI_TENS[tens]
+        return f"{_SI_TENS_PREFIX[tens]} {_SI_NUMBERS_0_TO_19[rem]}"
+    if n < 1000:
+        hundreds = n // 100
+        rem = n % 100
+        h_word = "සියය" if hundreds == 1 else f"{_SI_NUMBERS_0_TO_19[hundreds]} සියය"
+        if rem == 0:
+            return h_word
+        h_prefix = "එකසිය" if hundreds == 1 else f"{_SI_NUMBERS_0_TO_19[hundreds]} සිය"
+        return f"{h_prefix} {_sinhala_number_word(rem)}"
+    return str(n)
+
+
+def _replace_sinhala_digits(match: re.Match[str]) -> str:
+    num = int(match.group(1))
+    suffix = match.group(2) or ""
+    word = _sinhala_number_word(num)
+    if suffix == "ක්":
+        # e.g., "14ක්" -> "දහහතරක්", "20ක්" -> "විස්සක්"
+        return f"{word}ක්"
+    if suffix:
+        return f"{word} {suffix}"
+    return word
+
 
 _SI_TTS_REPLACEMENTS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\[REDACTED_ADDRESS\]", re.IGNORECASE), "ලිපිනය"),
@@ -105,6 +164,18 @@ _SI_TTS_REPLACEMENTS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\brevenue\s+licen[cs]e\b", re.IGNORECASE), "ආදායම් බලපත්‍රය"),
     (re.compile(r"\bemission\s+(?:test\s+)?certificate\b", re.IGNORECASE), "දුම් පරීක්ෂණ සහතිකය"),
     (re.compile(r"\bNo\s+Objection\b", re.IGNORECASE), "විරෝධතාවයක් නොමැති"),
+    (re.compile(r"\bcapital\s+letters\b", re.IGNORECASE), "කැපිටල් අකුරු"),
+    (re.compile(r"\bopen\s+papers\b", re.IGNORECASE), "ඕපන් පේපර්ස්"),
+    (re.compile(r"\blate\s+fees?\b", re.IGNORECASE), "ප්‍රමාද ගාස්තුව"),
+    (re.compile(r"\bphotocop(?:y|ies)\b", re.IGNORECASE), "ෆොටෝකොපි"),
+    (re.compile(r"\boriginal\b", re.IGNORECASE), "ඔරිජිනල්"),
+    (re.compile(r"\btransfer\b", re.IGNORECASE), "ට්‍රාන්ස්ෆර්"),
+    (re.compile(r"\bsignatures?\b", re.IGNORECASE), "අත්සන්"),
+    (re.compile(r"\bseal\b", re.IGNORECASE), "මුද්‍රාව"),
+    (re.compile(r"\bcounter\b", re.IGNORECASE), "කවුන්ටරය"),
+    (re.compile(r"\bform\b", re.IGNORECASE), "ෆෝම්"),
+    (re.compile(r"\bexpired\b", re.IGNORECASE), "කල් ඉකුත් වූ"),
+    (re.compile(r"\bblurry\b", re.IGNORECASE), "බොඳ වූ"),
 ]
 
 _TA_TTS_REPLACEMENTS: list[tuple[re.Pattern[str], str]] = [
@@ -132,7 +203,9 @@ def prepare_tts_text(text: str, language: LanguageCode) -> str:
         cleaned = _MASKED_NIC_RE.sub("හැඳුනුම්පත් අංකය", cleaned)
         for pattern, replacement in _SI_TTS_REPLACEMENTS:
             cleaned = pattern.sub(replacement, cleaned)
+        cleaned = _SI_DIGIT_RE.sub(_replace_sinhala_digits, cleaned)
         cleaned = re.sub(r"\s*/\s*", " හෝ ", cleaned)
+        cleaned = cleaned.replace('"', "").replace("'", "")
     elif language == "ta":
         cleaned = _LATIN_PAREN_GLOSS_RE.sub("", cleaned)
         cleaned = _MASKED_NIC_RE.sub("அடையாள அட்டை எண்", cleaned)

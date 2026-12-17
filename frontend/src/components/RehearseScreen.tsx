@@ -124,7 +124,9 @@ export default function RehearseScreen() {
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const htmlAudioRef = useRef<HTMLAudioElement | null>(null);
+  const htmlAudioUrlRef = useRef<string | null>(null);
   const turnAudioRef = useRef<Record<string, { base64: string; mime: string }>>({});
+  const transcriptCountRef = useRef(0);
 
   // Sync pack_id when arriving from Gazette Radar
   useEffect(() => {
@@ -142,6 +144,10 @@ export default function RehearseScreen() {
     if (htmlAudioRef.current) {
       htmlAudioRef.current.pause();
       htmlAudioRef.current = null;
+    }
+    if (htmlAudioUrlRef.current) {
+      URL.revokeObjectURL(htmlAudioUrlRef.current);
+      htmlAudioUrlRef.current = null;
     }
     setSpeakingId(null);
   }, []);
@@ -177,7 +183,7 @@ export default function RehearseScreen() {
       }
       stopAllAudio();
 
-      const speakWithBrowserTts = () => {
+      const speakWithBrowserTts = (requireNativeVoice = false) => {
         if (typeof window === "undefined" || !("speechSynthesis" in window)) {
           setSpeakingId(null);
           return;
@@ -187,17 +193,22 @@ export default function RehearseScreen() {
           setSpeakingId(null);
           return;
         }
-        const utterance = new SpeechSynthesisUtterance(spokenText);
         const langOpt = LANGUAGE_OPTIONS.find((opt) => opt.code === language);
         const targetLang = langOpt?.speechLang || "en-US";
-        utterance.lang = targetLang;
-        utterance.rate = language === "si" ? 0.92 : language === "ta" ? 0.95 : 1.0;
-
         const matchedVoice = pickBrowserVoice(
           window.speechSynthesis.getVoices(),
           targetLang,
           language,
         );
+        // Never let an English system voice mangle Sinhala/Tamil when no native voice exists
+        if (requireNativeVoice && (language === "si" || language === "ta") && !matchedVoice) {
+          setSpeakingId(null);
+          return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(spokenText);
+        utterance.lang = targetLang;
+        utterance.rate = language === "si" ? 0.9 : language === "ta" ? 0.94 : 1.0;
         if (matchedVoice) {
           utterance.voice = matchedVoice;
         }
@@ -208,20 +219,45 @@ export default function RehearseScreen() {
         window.speechSynthesis.speak(utterance);
       };
 
-      const playDataUri = (b64: string, audioMime: string) => {
-        const audio = new Audio(`data:${audioMime};base64,${b64}`);
-        htmlAudioRef.current = audio;
-        setSpeakingId(id);
-        audio.onended = () => setSpeakingId(null);
-        audio.onerror = () => speakWithBrowserTts();
-        void audio.play().catch(() => speakWithBrowserTts());
+      const playNeuralMp3 = (b64: string, audioMime: string) => {
+        try {
+          const binary = atob(b64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i += 1) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          const blob = new Blob([bytes], { type: audioMime });
+          const objectUrl = URL.createObjectURL(blob);
+          htmlAudioUrlRef.current = objectUrl;
+
+          const audio = new Audio(objectUrl);
+          htmlAudioRef.current = audio;
+          setSpeakingId(id);
+          audio.onended = () => stopAllAudio();
+          audio.onerror = () => {
+            stopAllAudio();
+            speakWithBrowserTts(true);
+          };
+          void audio.play().catch((err: unknown) => {
+            const isAutoplayBlocked =
+              err instanceof DOMException && err.name === "NotAllowedError";
+            stopAllAudio();
+            // On autoplay block, keep neural MP3 cached for manual tap rather than
+            // falling back to a mismatched browser voice.
+            if (!isAutoplayBlocked) {
+              speakWithBrowserTts(true);
+            }
+          });
+        } catch {
+          speakWithBrowserTts(true);
+        }
       };
 
       const cached = turnAudioRef.current[id];
       const effectiveB64 = audioBase64 || cached?.base64;
       const effectiveMime = mime || cached?.mime;
       if (effectiveB64 && effectiveMime) {
-        playDataUri(effectiveB64, effectiveMime);
+        playNeuralMp3(effectiveB64, effectiveMime);
         return;
       }
 
@@ -234,16 +270,16 @@ export default function RehearseScreen() {
                 base64: tts.audio_base64,
                 mime: tts.audio_mime_type,
               };
-              playDataUri(tts.audio_base64, tts.audio_mime_type);
+              playNeuralMp3(tts.audio_base64, tts.audio_mime_type);
             } else {
-              speakWithBrowserTts();
+              speakWithBrowserTts(true);
             }
           })
-          .catch(() => speakWithBrowserTts());
+          .catch(() => speakWithBrowserTts(true));
         return;
       }
 
-      speakWithBrowserTts();
+      speakWithBrowserTts(false);
     },
     [isUsingMock, language, mode, speakingId, stopAllAudio],
   );
@@ -261,28 +297,26 @@ export default function RehearseScreen() {
       const safeUser = maskSensitiveText(params.userTranscript);
       const safeReply = maskSensitiveText(params.replyText);
 
+      const msgId = `turn-${transcriptCountRef.current + 1}`;
+      transcriptCountRef.current += 2;
+      if (params.audioBase64 && params.audioMime) {
+        turnAudioRef.current[msgId] = {
+          base64: params.audioBase64,
+          mime: params.audioMime,
+        };
+      }
+
       setSessionId(params.newSessionId);
       setSuggestedAction(params.nextAction);
-      setTranscript((prev) => {
-        const nextTurns: TranscriptTurn[] = [
-          ...prev,
-          { speaker: "user", text: safeUser },
-          { speaker: params.turnMode, text: safeReply },
-        ];
-        const msgId = `turn-${nextTurns.length - 1}`;
-        if (params.audioBase64 && params.audioMime) {
-          turnAudioRef.current[msgId] = {
-            base64: params.audioBase64,
-            mime: params.audioMime,
-          };
-        }
-        if (autoSpeak) {
-          queueMicrotask(() => {
-            speakText(safeReply, msgId, params.audioBase64, params.audioMime);
-          });
-        }
-        return nextTurns;
-      });
+      setTranscript((prev) => [
+        ...prev,
+        { speaker: "user", text: safeUser },
+        { speaker: params.turnMode, text: safeReply },
+      ]);
+
+      if (autoSpeak) {
+        speakText(safeReply, msgId, params.audioBase64, params.audioMime);
+      }
     },
     [autoSpeak, speakText],
   );
@@ -542,6 +576,8 @@ export default function RehearseScreen() {
 
   const handleResetSession = () => {
     stopAllAudio();
+    transcriptCountRef.current = 0;
+    turnAudioRef.current = {};
     setSessionId(null);
     setTranscript([]);
     setReport(null);

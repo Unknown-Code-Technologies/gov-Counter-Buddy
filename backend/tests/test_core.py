@@ -347,8 +347,8 @@ def test_prepare_tts_text_normalizes_sinhala_terms_without_mutating_display() ->
     from app.agents.rehearse import prepare_tts_text
 
     original = (
-        "**MTA 6** සහ MTA 8 පෝරමයේ GN/JP අත්සන සහ NIC (1995****5678), CR පොත, "
-        "තොරතුරු කවුන්ටරය (information counter) [REDACTED_ADDRESS] — DMT."
+        "**MTA 6** සහ MTA 8 පෝරමයේ GN/JP අත්සන සහ NIC (1995****5678), original CR පොත, "
+        "දින 14ක් ඇතුළත photocopy සහ තොරතුරු කවුන්ටරය (information counter) [REDACTED_ADDRESS] — DMT."
     )
     spoken = prepare_tts_text(original, "si")
 
@@ -356,6 +356,10 @@ def test_prepare_tts_text_normalizes_sinhala_terms_without_mutating_display() ->
     assert "(information counter)" not in spoken
     assert "1995****5678" not in spoken
     assert "[REDACTED_ADDRESS]" not in spoken
+    assert "14" not in spoken
+    assert "දහහතරක්" in spoken
+    assert "ඔරිජිනල්" in spoken
+    assert "ෆොටෝකොපි" in spoken
     assert "එම් ටී ඒ හය" in spoken
     assert "එම් ටී ඒ අට" in spoken
     assert "ග්‍රාම නිලධාරී හෝ සාම විනිසුරු" in spoken
@@ -378,14 +382,15 @@ def test_synthesize_speech_base64_uses_normalized_text_and_sinhala_rate(monkeypa
 
     monkeypatch.setattr(rehearse, "_synthesize_edge_tts_bytes", _fake_synth)
     b64, mime = rehearse.synthesize_speech_base64(
-        "MTA 6 සහ NIC ගේන්න (information counter)",
+        "MTA 6 සහ NIC දින 14ක් ඇතුළත ගේන්න (information counter)",
         "si",
         "coach",
     )
     assert mime == "audio/mpeg"
     assert b64 == base64.b64encode(b"FAKE-MP3-BYTES").decode("ascii")
     assert captured["voice"] == "si-LK-ThiliniNeural"
-    assert captured["rate"] == "-6%"
+    assert captured["rate"] == "-8%"
     assert "එම් ටී ඒ හය" in captured["text"]
     assert "ජාතික හැඳුනුම්පත" in captured["text"]
+    assert "දහහතරක්" in captured["text"]
     assert "(information counter)" not in captured["text"]
