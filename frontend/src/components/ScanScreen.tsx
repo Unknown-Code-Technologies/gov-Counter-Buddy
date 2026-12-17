@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useApp } from "@/context/AppContext";
 import { ApiError, scanDocuments } from "@/lib/api";
-import { LANGUAGE_OPTIONS, UI_COPY } from "@/lib/i18n";
+import { UI_COPY } from "@/lib/i18n";
 import {
   PhoneImageError,
   preparePhoneImageForUpload,
@@ -18,6 +18,7 @@ import {
 import { getMockScanResponse } from "@/lib/mocks";
 import { saveLastScanReminder } from "@/lib/offlineStorage";
 import { maskSensitiveText } from "@/lib/privacy";
+import { playSpeech, stopGlobalSpeech } from "@/lib/tts";
 import type { ScanResponse } from "@/lib/types";
 
 const MIN_PHOTOS = 2;
@@ -72,38 +73,31 @@ export default function ScanScreen() {
       for (const item of photosRef.current) {
         URL.revokeObjectURL(item.previewUrl);
       }
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopGlobalSpeech();
     };
   }, []);
 
   const stopSpeech = useCallback(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    stopGlobalSpeech();
     setIsSpeaking(false);
   }, []);
 
   const handleReadAloud = useCallback(
     (text: string) => {
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-        return;
-      }
       if (isSpeaking) {
         stopSpeech();
         return;
       }
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      const langOption = LANGUAGE_OPTIONS.find((opt) => opt.code === language);
-      utterance.lang = langOption?.speechLang || "en-US";
-      utterance.onend = () => setIsSpeaking(false);
-      utterance.onerror = () => setIsSpeaking(false);
-      setIsSpeaking(true);
-      window.speechSynthesis.speak(utterance);
+      playSpeech({
+        text,
+        language,
+        mode: "coach",
+        useNeural: !isUsingMock,
+        onStart: () => setIsSpeaking(true),
+        onEnd: () => setIsSpeaking(false),
+      });
     },
-    [isSpeaking, language, stopSpeech],
+    [isSpeaking, isUsingMock, language, stopSpeech],
   );
 
   const addFiles = useCallback(

@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { ApiError, matchGazetteProfile } from "@/lib/api";
-import { LANGUAGE_OPTIONS, UI_COPY } from "@/lib/i18n";
+import { UI_COPY } from "@/lib/i18n";
 import { getMockGazetteResponse } from "@/lib/mocks";
 import { maskSensitiveText } from "@/lib/privacy";
+import { playSpeech, stopGlobalSpeech } from "@/lib/tts";
 import type { GazetteMatchItem, GazetteMatchResponse } from "@/lib/types";
 
 export default function GazetteScreen() {
@@ -26,12 +27,10 @@ export default function GazetteScreen() {
   );
   const [isSpeaking, setIsSpeaking] = useState(false);
 
-  // Stop speechSynthesis on unmount
+  // Stop speech on unmount
   useEffect(() => {
     return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopGlobalSpeech();
     };
   }, []);
 
@@ -45,31 +44,26 @@ export default function GazetteScreen() {
   }, [language, resultSource]);
 
   const stopSpeech = useCallback(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    stopGlobalSpeech();
     setIsSpeaking(false);
   }, []);
 
   const handleReadAloud = useCallback(
     (text: string) => {
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-        return;
-      }
       if (isSpeaking) {
         stopSpeech();
         return;
       }
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      const langOpt = LANGUAGE_OPTIONS.find((opt) => opt.code === language);
-      utterance.lang = langOpt?.speechLang || "en-US";
-      utterance.onend = () => setIsSpeaking(false);
-      utterance.onerror = () => setIsSpeaking(false);
-      setIsSpeaking(true);
-      window.speechSynthesis.speak(utterance);
+      playSpeech({
+        text,
+        language,
+        mode: "coach",
+        useNeural: !isUsingMock,
+        onStart: () => setIsSpeaking(true),
+        onEnd: () => setIsSpeaking(false),
+      });
     },
-    [isSpeaking, language, stopSpeech],
+    [isSpeaking, isUsingMock, language, stopSpeech],
   );
 
   const handleSelectSample = (sampleText: string) => {

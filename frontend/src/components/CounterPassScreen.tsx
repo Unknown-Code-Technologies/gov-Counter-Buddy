@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useApp } from "@/context/AppContext";
-import { LANGUAGE_OPTIONS, UI_COPY } from "@/lib/i18n";
+import { UI_COPY } from "@/lib/i18n";
 import {
   clearLastScanReminder,
   loadChecklistState,
@@ -13,6 +13,7 @@ import {
   type SavedScanReminder,
 } from "@/lib/offlineStorage";
 import { maskSensitiveText } from "@/lib/privacy";
+import { playSpeech, stopGlobalSpeech } from "@/lib/tts";
 
 export default function CounterPassScreen() {
   const {
@@ -47,12 +48,10 @@ export default function CounterPassScreen() {
     });
   }, [selectedPackId]);
 
-  // Clean up speechSynthesis on unmount
+  // Clean up speech on unmount
   useEffect(() => {
     return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopGlobalSpeech();
     };
   }, []);
 
@@ -109,24 +108,21 @@ export default function CounterPassScreen() {
 
   const handleSpeakPhrase = useCallback(
     (phrase: string, index: number) => {
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-        return;
-      }
       if (speakingIndex === index) {
-        window.speechSynthesis.cancel();
+        stopGlobalSpeech();
         setSpeakingIndex(null);
         return;
       }
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(phrase);
-      const langOpt = LANGUAGE_OPTIONS.find((opt) => opt.code === language);
-      utterance.lang = langOpt?.speechLang || "en-US";
-      utterance.onend = () => setSpeakingIndex(null);
-      utterance.onerror = () => setSpeakingIndex(null);
-      setSpeakingIndex(index);
-      window.speechSynthesis.speak(utterance);
+      playSpeech({
+        text: phrase,
+        language,
+        mode: "coach",
+        useNeural: isBrowserOnline,
+        onStart: () => setSpeakingIndex(index),
+        onEnd: () => setSpeakingIndex(null),
+      });
     },
-    [language, speakingIndex],
+    [isBrowserOnline, language, speakingIndex],
   );
 
   const requiredDocs = activePack.required_documents.filter(

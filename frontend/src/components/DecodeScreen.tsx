@@ -10,13 +10,14 @@ import {
 } from "react";
 import { useApp } from "@/context/AppContext";
 import { ApiError, decodeOfficialLetter } from "@/lib/api";
-import { LANGUAGE_OPTIONS, UI_COPY } from "@/lib/i18n";
+import { UI_COPY } from "@/lib/i18n";
 import {
   PhoneImageError,
   preparePhoneImageForUpload,
 } from "@/lib/imageUtils";
 import { getMockDecodeResponse } from "@/lib/mocks";
 import { maskSensitiveText } from "@/lib/privacy";
+import { playSpeech, stopGlobalSpeech } from "@/lib/tts";
 import type { DecodeResponse } from "@/lib/types";
 
 interface SelectedLetter {
@@ -61,44 +62,37 @@ export default function DecodeScreen() {
     }
   }, [language, resultSource]);
 
-  // Revoke in-memory object URL and cancel speechSynthesis on unmount
+  // Revoke in-memory object URL and cancel speech on unmount
   useEffect(() => {
     return () => {
       if (letterRef.current) {
         URL.revokeObjectURL(letterRef.current.previewUrl);
       }
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopGlobalSpeech();
     };
   }, []);
 
   const stopSpeech = useCallback(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    stopGlobalSpeech();
     setIsSpeaking(false);
   }, []);
 
   const handleReadAloud = useCallback(
     (text: string) => {
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-        return;
-      }
       if (isSpeaking) {
         stopSpeech();
         return;
       }
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      const langOpt = LANGUAGE_OPTIONS.find((opt) => opt.code === language);
-      utterance.lang = langOpt?.speechLang || "en-US";
-      utterance.onend = () => setIsSpeaking(false);
-      utterance.onerror = () => setIsSpeaking(false);
-      setIsSpeaking(true);
-      window.speechSynthesis.speak(utterance);
+      playSpeech({
+        text,
+        language,
+        mode: "coach",
+        useNeural: !isUsingMock,
+        onStart: () => setIsSpeaking(true),
+        onEnd: () => setIsSpeaking(false),
+      });
     },
-    [isSpeaking, language, stopSpeech],
+    [isSpeaking, isUsingMock, language, stopSpeech],
   );
 
   const handleSelectFile = useCallback(
