@@ -29,6 +29,55 @@ import type {
   TranscriptTurn,
 } from "@/lib/types";
 
+function prepareBrowserSpeechText(text: string, language: string): string {
+  let cleaned = text.replace(/[*_`~#]+/g, "").trim();
+  if (language === "si") {
+    cleaned = cleaned
+      .replace(/\s*\([A-Za-z0-9\s/,'\-]{2,50}\)/g, "")
+      .replace(/\[REDACTED_ADDRESS\]/gi, "ලිපිනය")
+      .replace(/\bForm\s+MTA[\s\-]?6\b/gi, "එම් ටී ඒ හය ෆෝම් එක")
+      .replace(/\bForm\s+MTA[\s\-]?8\b/gi, "එම් ටී ඒ අට ෆෝම් එක")
+      .replace(/\bMTA[\s\-]?6\b/gi, "එම් ටී ඒ හය")
+      .replace(/\bMTA[\s\-]?8\b/gi, "එම් ටී ඒ අට")
+      .replace(/\bGN\s*\/\s*JP\b/gi, "ග්‍රාම නිලධාරී හෝ සාම විනිසුරු")
+      .replace(/\bNIC\b/gi, "ජාතික හැඳුනුම්පත")
+      .replace(/\bCR\b/g, "සී ආර්")
+      .replace(/\bDMT\b/gi, "මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තුව")
+      .replace(/\s*\/\s*/g, " හෝ ");
+  } else if (language === "ta") {
+    cleaned = cleaned
+      .replace(/\s*\([A-Za-z0-9\s/,'\-]{2,50}\)/g, "")
+      .replace(/\[REDACTED_ADDRESS\]/gi, "முகவரி")
+      .replace(/\bGN\s*\/\s*JP\b/gi, "கிராம சேவகர் அல்லது சமாதான நீதவான்")
+      .replace(/\bMTA[\s\-]?6\b/gi, "எம் டி ஏ ஆறு")
+      .replace(/\bMTA[\s\-]?8\b/gi, "எம் டி ஏ எட்டு")
+      .replace(/\bNIC\b/gi, "தேசிய அடையாள அட்டை")
+      .replace(/\bCR\b/g, "சி ஆர்")
+      .replace(/\s*\/\s*/g, " அல்லது ");
+  }
+  return cleaned.replace(/\s+/g, " ").trim();
+}
+
+function pickBrowserVoice(
+  voices: SpeechSynthesisVoice[],
+  targetLang: string,
+  languageCode: string,
+): SpeechSynthesisVoice | null {
+  if (!voices.length) return null;
+  const exact = voices.find(
+    (v) => v.lang.toLowerCase() === targetLang.toLowerCase(),
+  );
+  if (exact) return exact;
+  const prefix = voices.find((v) =>
+    v.lang.toLowerCase().startsWith(`${languageCode.toLowerCase()}-`),
+  );
+  if (prefix) return prefix;
+  return (
+    voices.find((v) => v.lang.toLowerCase() === languageCode.toLowerCase()) ||
+    null
+  );
+}
+
 export default function RehearseScreen() {
   const searchParams = useSearchParams();
   const {
@@ -128,27 +177,44 @@ export default function RehearseScreen() {
       }
       stopAllAudio();
 
-      const playDataUri = (b64: string, audioMime: string) => {
-        const audio = new Audio(`data:${audioMime};base64,${b64}`);
-        htmlAudioRef.current = audio;
-        setSpeakingId(id);
-        audio.onended = () => setSpeakingId(null);
-        audio.onerror = () => setSpeakingId(null);
-        void audio.play().catch(() => setSpeakingId(null));
-      };
-
       const speakWithBrowserTts = () => {
         if (typeof window === "undefined" || !("speechSynthesis" in window)) {
           setSpeakingId(null);
           return;
         }
-        const utterance = new SpeechSynthesisUtterance(text);
+        const spokenText = prepareBrowserSpeechText(text, language);
+        if (!spokenText) {
+          setSpeakingId(null);
+          return;
+        }
+        const utterance = new SpeechSynthesisUtterance(spokenText);
         const langOpt = LANGUAGE_OPTIONS.find((opt) => opt.code === language);
-        utterance.lang = langOpt?.speechLang || "en-US";
+        const targetLang = langOpt?.speechLang || "en-US";
+        utterance.lang = targetLang;
+        utterance.rate = language === "si" ? 0.92 : language === "ta" ? 0.95 : 1.0;
+
+        const matchedVoice = pickBrowserVoice(
+          window.speechSynthesis.getVoices(),
+          targetLang,
+          language,
+        );
+        if (matchedVoice) {
+          utterance.voice = matchedVoice;
+        }
+
         utterance.onend = () => setSpeakingId(null);
         utterance.onerror = () => setSpeakingId(null);
         setSpeakingId(id);
         window.speechSynthesis.speak(utterance);
+      };
+
+      const playDataUri = (b64: string, audioMime: string) => {
+        const audio = new Audio(`data:${audioMime};base64,${b64}`);
+        htmlAudioRef.current = audio;
+        setSpeakingId(id);
+        audio.onended = () => setSpeakingId(null);
+        audio.onerror = () => speakWithBrowserTts();
+        void audio.play().catch(() => speakWithBrowserTts());
       };
 
       const cached = turnAudioRef.current[id];

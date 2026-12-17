@@ -11,6 +11,7 @@ import base64
 from concurrent.futures import ThreadPoolExecutor
 import json
 import logging
+import re
 import uuid
 from collections import OrderedDict
 from dataclasses import dataclass, field
@@ -77,11 +78,83 @@ TTS_VOICES: dict[tuple[LanguageCode, RehearseMode], str] = {
     ("en", "coach"): "en-US-JennyNeural",
 }
 
+TTS_RATES: dict[LanguageCode, str] = {
+    "si": "-6%",
+    "ta": "-4%",
+    "en": "+0%",
+}
 
-async def _synthesize_edge_tts_bytes(text: str, voice: str) -> bytes:
+_MARKDOWN_RE = re.compile(r"[*_`~#]+")
+_MASKED_NIC_RE = re.compile(r"\b\d{2,4}\*{4,5}\d{2,4}[vVxX]?\b")
+_LATIN_PAREN_GLOSS_RE = re.compile(r"\s*\([A-Za-z0-9\s/,'\-]{2,50}\)")
+_WHITESPACE_RE = re.compile(r"\s+")
+
+_SI_TTS_REPLACEMENTS: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"\[REDACTED_ADDRESS\]", re.IGNORECASE), "ලිපිනය"),
+    (re.compile(r"\bForm\s+MTA[\s\-]?6\b", re.IGNORECASE), "එම් ටී ඒ හය ෆෝම් එක"),
+    (re.compile(r"\bForm\s+MTA[\s\-]?8\b", re.IGNORECASE), "එම් ටී ඒ අට ෆෝම් එක"),
+    (re.compile(r"\bMTA[\s\-]?6\b", re.IGNORECASE), "එම් ටී ඒ හය"),
+    (re.compile(r"\bMTA[\s\-]?8\b", re.IGNORECASE), "එම් ටී ඒ අට"),
+    (re.compile(r"\bGN\s*/\s*JP\b", re.IGNORECASE), "ග්‍රාම නිලධාරී හෝ සාම විනිසුරු"),
+    (re.compile(r"\bNIC\b", re.IGNORECASE), "ජාතික හැඳුනුම්පත"),
+    (re.compile(r"\bCR\b"), "සී ආර්"),
+    (re.compile(r"\bDMT\b", re.IGNORECASE), "මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තුව"),
+    (re.compile(r"\bGN\b"), "ග්‍රාම නිලධාරී"),
+    (re.compile(r"\bJP\b"), "සාම විනිසුරු"),
+    (re.compile(r"\binformation\s+counter\b", re.IGNORECASE), "තොරතුරු කවුන්ටරය"),
+    (re.compile(r"\brevenue\s+licen[cs]e\b", re.IGNORECASE), "ආදායම් බලපත්‍රය"),
+    (re.compile(r"\bemission\s+(?:test\s+)?certificate\b", re.IGNORECASE), "දුම් පරීක්ෂණ සහතිකය"),
+    (re.compile(r"\bNo\s+Objection\b", re.IGNORECASE), "විරෝධතාවයක් නොමැති"),
+]
+
+_TA_TTS_REPLACEMENTS: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"\[REDACTED_ADDRESS\]", re.IGNORECASE), "முகவரி"),
+    (re.compile(r"\bGN\s*/\s*JP\b", re.IGNORECASE), "கிராம சேவகர் அல்லது சமாதான நீதவான்"),
+    (re.compile(r"\bForm\s+MTA[\s\-]?6\b", re.IGNORECASE), "எம் டி ஏ ஆறு படிவம்"),
+    (re.compile(r"\bForm\s+MTA[\s\-]?8\b", re.IGNORECASE), "எம் டி ஏ எட்டு படிவம்"),
+    (re.compile(r"\bMTA[\s\-]?6\b", re.IGNORECASE), "எம் டி ஏ ஆறு"),
+    (re.compile(r"\bMTA[\s\-]?8\b", re.IGNORECASE), "எம் டி ஏ எட்டு"),
+    (re.compile(r"\bNIC\b", re.IGNORECASE), "தேசிய அடையாள அட்டை"),
+    (re.compile(r"\bCR\b"), "சி ஆர்"),
+    (re.compile(r"\bDMT\b", re.IGNORECASE), "மோட்டார் போக்குவரத்துத் திணைக்களம்"),
+]
+
+
+def prepare_tts_text(text: str, language: LanguageCode) -> str:
+    """Normalize text for clear TTS pronunciation without mutating displayed UI text."""
+    cleaned = _MARKDOWN_RE.sub("", text or "").strip()
+    if not cleaned:
+        return ""
+
+    if language == "si":
+        # Remove redundant English parenthetical glosses (e.g. "(information counter)")
+        cleaned = _LATIN_PAREN_GLOSS_RE.sub("", cleaned)
+        cleaned = _MASKED_NIC_RE.sub("හැඳුනුම්පත් අංකය", cleaned)
+        for pattern, replacement in _SI_TTS_REPLACEMENTS:
+            cleaned = pattern.sub(replacement, cleaned)
+        cleaned = re.sub(r"\s*/\s*", " හෝ ", cleaned)
+    elif language == "ta":
+        cleaned = _LATIN_PAREN_GLOSS_RE.sub("", cleaned)
+        cleaned = _MASKED_NIC_RE.sub("அடையாள அட்டை எண்", cleaned)
+        for pattern, replacement in _TA_TTS_REPLACEMENTS:
+            cleaned = pattern.sub(replacement, cleaned)
+        cleaned = re.sub(r"\s*/\s*", " அல்லது ", cleaned)
+    else:
+        cleaned = re.sub(r"\[REDACTED_ADDRESS\]", "your address", cleaned, flags=re.IGNORECASE)
+        cleaned = _MASKED_NIC_RE.sub("your NIC number", cleaned)
+        cleaned = re.sub(r"\bGN\s*/\s*JP\b", "Grama Niladhari or JP", cleaned, flags=re.IGNORECASE)
+
+    # Smooth sentence spacing & punctuation for natural TTS pausing
+    cleaned = cleaned.replace("\n", ". ")
+    cleaned = re.sub(r"[•·]+", ", ", cleaned)
+    cleaned = _WHITESPACE_RE.sub(" ", cleaned).strip()
+    return cleaned
+
+
+async def _synthesize_edge_tts_bytes(text: str, voice: str, rate: str = "+0%") -> bytes:
     """Stream MP3 audio bytes from edge-tts strictly in memory (zero disk writes)."""
     assert edge_tts is not None
-    comm = edge_tts.Communicate(text, voice)
+    comm = edge_tts.Communicate(text, voice, rate=rate)
     chunks: list[bytes] = []
     async for chunk in comm.stream():
         if chunk.get("type") == "audio" and chunk.get("data"):
@@ -103,11 +176,19 @@ def synthesize_speech_base64(
     if edge_tts is None or not text.strip():
         return None, None
 
+    spoken_text = prepare_tts_text(text, language)
+    if not spoken_text:
+        return None, None
+
     voice = TTS_VOICES.get((language, mode), "en-US-JennyNeural")
+    rate = TTS_RATES.get(language, "+0%")
 
     def _run_sync() -> bytes:
         return asyncio.run(
-            asyncio.wait_for(_synthesize_edge_tts_bytes(text, voice), timeout=timeout_s)
+            asyncio.wait_for(
+                _synthesize_edge_tts_bytes(spoken_text, voice, rate=rate),
+                timeout=timeout_s,
+            )
         )
 
     try:

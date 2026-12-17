@@ -341,3 +341,51 @@ def test_gemini_retry_handles_transient_timeout(monkeypatch) -> None:
     assert result == {"ok": True}
     assert attempts["count"] == 2
     assert sleeps == [0.5]
+
+
+def test_prepare_tts_text_normalizes_sinhala_terms_without_mutating_display() -> None:
+    from app.agents.rehearse import prepare_tts_text
+
+    original = (
+        "**MTA 6** සහ MTA 8 පෝරමයේ GN/JP අත්සන සහ NIC (1995****5678), CR පොත, "
+        "තොරතුරු කවුන්ටරය (information counter) [REDACTED_ADDRESS] — DMT."
+    )
+    spoken = prepare_tts_text(original, "si")
+
+    assert "**" not in spoken
+    assert "(information counter)" not in spoken
+    assert "1995****5678" not in spoken
+    assert "[REDACTED_ADDRESS]" not in spoken
+    assert "එම් ටී ඒ හය" in spoken
+    assert "එම් ටී ඒ අට" in spoken
+    assert "ග්‍රාම නිලධාරී හෝ සාම විනිසුරු" in spoken
+    assert "ජාතික හැඳුනුම්පත" in spoken
+    assert "සී ආර්" in spoken
+    assert "මෝටර් රථ ප්‍රවාහන දෙපාර්තමේන්තුව" in spoken
+
+
+def test_synthesize_speech_base64_uses_normalized_text_and_sinhala_rate(monkeypatch) -> None:
+    import base64
+    from app.agents import rehearse
+
+    captured: dict[str, str] = {}
+
+    async def _fake_synth(text: str, voice: str, rate: str = "+0%") -> bytes:
+        captured["text"] = text
+        captured["voice"] = voice
+        captured["rate"] = rate
+        return b"FAKE-MP3-BYTES"
+
+    monkeypatch.setattr(rehearse, "_synthesize_edge_tts_bytes", _fake_synth)
+    b64, mime = rehearse.synthesize_speech_base64(
+        "MTA 6 සහ NIC ගේන්න (information counter)",
+        "si",
+        "coach",
+    )
+    assert mime == "audio/mpeg"
+    assert b64 == base64.b64encode(b"FAKE-MP3-BYTES").decode("ascii")
+    assert captured["voice"] == "si-LK-ThiliniNeural"
+    assert captured["rate"] == "-6%"
+    assert "එම් ටී ඒ හය" in captured["text"]
+    assert "ජාතික හැඳුනුම්පත" in captured["text"]
+    assert "(information counter)" not in captured["text"]
