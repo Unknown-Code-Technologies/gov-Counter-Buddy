@@ -22,6 +22,7 @@ import {
   getMockRehearseTurn,
 } from "@/lib/mocks";
 import { maskSensitiveText } from "@/lib/privacy";
+import { getSharedAudio, unlockSharedAudio } from "@/lib/tts";
 import type {
   RehearseMode,
   RehearseReportResponse,
@@ -145,8 +146,9 @@ export default function RehearseScreen() {
       window.speechSynthesis.cancel();
     }
     if (htmlAudioRef.current) {
+      htmlAudioRef.current.onended = null;
+      htmlAudioRef.current.onerror = null;
       htmlAudioRef.current.pause();
-      htmlAudioRef.current = null;
     }
     if (htmlAudioUrlRef.current) {
       URL.revokeObjectURL(htmlAudioUrlRef.current);
@@ -239,9 +241,12 @@ export default function RehearseScreen() {
           }
           const blob = new Blob([bytes], { type: audioMime });
           const objectUrl = URL.createObjectURL(blob);
+          if (htmlAudioUrlRef.current) {
+            URL.revokeObjectURL(htmlAudioUrlRef.current);
+          }
           htmlAudioUrlRef.current = objectUrl;
 
-          const audio = new Audio(objectUrl);
+          const audio = getSharedAudio() ?? new Audio();
           htmlAudioRef.current = audio;
           setSpeakingId(id);
           audio.onended = () => stopAllAudio();
@@ -249,6 +254,7 @@ export default function RehearseScreen() {
             stopAllAudio();
             speakWithBrowserTts(true);
           };
+          audio.src = objectUrl;
           void audio.play().catch((err: unknown) => {
             const isAutoplayBlocked =
               err instanceof DOMException && err.name === "NotAllowedError";
@@ -278,6 +284,7 @@ export default function RehearseScreen() {
 
       if (!isUsingMock && (language === "si" || language === "ta")) {
         setSpeakingId(id);
+        unlockSharedAudio();
         void fetchTtsAudio({ text, language, mode })
           .then((tts) => {
             if (currentToken !== playbackTokenRef.current) return;
@@ -356,6 +363,7 @@ export default function RehearseScreen() {
       if (!rawText && !options.audioFile) return;
 
       stopAllAudio();
+      unlockSharedAudio();
       setApiError(null);
       setLastPendingText(rawText || "[Voice message]");
 

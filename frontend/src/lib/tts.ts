@@ -11,21 +11,55 @@ import { fetchTtsAudio } from "./api";
 import { LANGUAGE_OPTIONS } from "./i18n";
 import type { Language, RehearseMode } from "./types";
 
-let activeAudio: HTMLAudioElement | null = null;
+let sharedAudio: HTMLAudioElement | null = null;
 let activeObjectUrl: string | null = null;
 let playbackToken = 0;
 const ttsCache = new Map<string, { base64: string; mime: string }>();
 
+// Minimal 1-sample silent WAV used to unlock HTMLAudioElement synchronously inside a user tap on iOS Safari.
+const SILENT_WAV_DATA_URI =
+  "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
 export type SpeechUnavailableReason = "autoplay_blocked" | "no_native_voice";
+
+export function getSharedAudio(): HTMLAudioElement | null {
+  if (typeof window === "undefined") return null;
+  if (!sharedAudio) {
+    sharedAudio = new Audio();
+    sharedAudio.preload = "auto";
+  }
+  return sharedAudio;
+}
+
+export function unlockSharedAudio(): HTMLAudioElement | null {
+  const audio = getSharedAudio();
+  if (!audio) return null;
+  try {
+    audio.onended = null;
+    audio.onerror = null;
+    audio.pause();
+    audio.src = SILENT_WAV_DATA_URI;
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      void playPromise.catch(() => {
+        // Ignore if called outside a user gesture
+      });
+    }
+  } catch {
+    // Ignore unlock errors
+  }
+  return audio;
+}
 
 export function stopGlobalSpeech(): void {
   playbackToken += 1;
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   }
-  if (activeAudio) {
-    activeAudio.pause();
-    activeAudio = null;
+  if (sharedAudio) {
+    sharedAudio.onended = null;
+    sharedAudio.onerror = null;
+    sharedAudio.pause();
   }
   if (activeObjectUrl) {
     URL.revokeObjectURL(activeObjectUrl);
@@ -139,10 +173,16 @@ function playNeuralBlob(
     }
     const blob = new Blob([bytes], { type: mime });
     const objectUrl = URL.createObjectURL(blob);
+    if (activeObjectUrl) {
+      URL.revokeObjectURL(activeObjectUrl);
+    }
     activeObjectUrl = objectUrl;
 
-    const audio = new Audio(objectUrl);
-    activeAudio = audio;
+    const audio = getSharedAudio();
+    if (!audio) {
+      speakWithBrowserTts(text, language, true, onEnd, onUnavailable);
+      return;
+    }
     audio.onended = () => {
       stopGlobalSpeech();
       onEnd();
@@ -151,6 +191,7 @@ function playNeuralBlob(
       stopGlobalSpeech();
       speakWithBrowserTts(text, language, true, onEnd, onUnavailable);
     };
+    audio.src = objectUrl;
     void audio.play().catch((err: unknown) => {
       const isAutoplayBlocked =
         err instanceof DOMException && err.name === "NotAllowedError";
@@ -194,6 +235,7 @@ export function playSpeech(options: {
     }
 
     onStart();
+    unlockSharedAudio();
     void fetchTtsAudio({ text, language, mode })
       .then((tts) => {
         if (currentToken !== playbackToken) return;
