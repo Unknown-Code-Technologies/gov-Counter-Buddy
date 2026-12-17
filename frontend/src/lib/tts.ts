@@ -13,9 +13,13 @@ import type { Language, RehearseMode } from "./types";
 
 let activeAudio: HTMLAudioElement | null = null;
 let activeObjectUrl: string | null = null;
+let playbackToken = 0;
 const ttsCache = new Map<string, { base64: string; mime: string }>();
 
+export type SpeechUnavailableReason = "autoplay_blocked" | "no_native_voice";
+
 export function stopGlobalSpeech(): void {
+  playbackToken += 1;
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   }
@@ -83,8 +87,10 @@ function speakWithBrowserTts(
   language: Language,
   requireNativeVoice: boolean,
   onEnd: () => void,
+  onUnavailable?: (reason: SpeechUnavailableReason) => void,
 ): void {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    onUnavailable?.("no_native_voice");
     onEnd();
     return;
   }
@@ -101,6 +107,7 @@ function speakWithBrowserTts(
     language,
   );
   if (requireNativeVoice && (language === "si" || language === "ta") && !matchedVoice) {
+    onUnavailable?.("no_native_voice");
     onEnd();
     return;
   }
@@ -122,6 +129,7 @@ function playNeuralBlob(
   text: string,
   language: Language,
   onEnd: () => void,
+  onUnavailable?: (reason: SpeechUnavailableReason) => void,
 ): void {
   try {
     const binary = atob(b64);
@@ -141,20 +149,21 @@ function playNeuralBlob(
     };
     audio.onerror = () => {
       stopGlobalSpeech();
-      speakWithBrowserTts(text, language, true, onEnd);
+      speakWithBrowserTts(text, language, true, onEnd, onUnavailable);
     };
     void audio.play().catch((err: unknown) => {
       const isAutoplayBlocked =
         err instanceof DOMException && err.name === "NotAllowedError";
       stopGlobalSpeech();
       if (isAutoplayBlocked) {
+        onUnavailable?.("autoplay_blocked");
         onEnd();
       } else {
-        speakWithBrowserTts(text, language, true, onEnd);
+        speakWithBrowserTts(text, language, true, onEnd, onUnavailable);
       }
     });
   } catch {
-    speakWithBrowserTts(text, language, true, onEnd);
+    speakWithBrowserTts(text, language, true, onEnd, onUnavailable);
   }
 }
 
@@ -165,9 +174,11 @@ export function playSpeech(options: {
   useNeural: boolean;
   onStart: () => void;
   onEnd: () => void;
+  onUnavailable?: (reason: SpeechUnavailableReason) => void;
 }): void {
-  const { text, language, mode = "coach", useNeural, onStart, onEnd } = options;
+  const { text, language, mode = "coach", useNeural, onStart, onEnd, onUnavailable } = options;
   stopGlobalSpeech();
+  const currentToken = playbackToken;
   if (!text.trim()) {
     onEnd();
     return;
@@ -178,13 +189,14 @@ export function playSpeech(options: {
     const cached = ttsCache.get(cacheKey);
     if (cached) {
       onStart();
-      playNeuralBlob(cached.base64, cached.mime, text, language, onEnd);
+      playNeuralBlob(cached.base64, cached.mime, text, language, onEnd, onUnavailable);
       return;
     }
 
     onStart();
     void fetchTtsAudio({ text, language, mode })
       .then((tts) => {
+        if (currentToken !== playbackToken) return;
         if (tts.audio_base64 && tts.audio_mime_type) {
           if (ttsCache.size > 40) {
             ttsCache.clear();
@@ -199,15 +211,25 @@ export function playSpeech(options: {
             text,
             language,
             onEnd,
+            onUnavailable,
           );
         } else {
-          speakWithBrowserTts(text, language, true, onEnd);
+          speakWithBrowserTts(text, language, true, onEnd, onUnavailable);
         }
       })
-      .catch(() => speakWithBrowserTts(text, language, true, onEnd));
+      .catch(() => {
+        if (currentToken !== playbackToken) return;
+        speakWithBrowserTts(text, language, true, onEnd, onUnavailable);
+      });
     return;
   }
 
   onStart();
-  speakWithBrowserTts(text, language, false, onEnd);
+  speakWithBrowserTts(
+    text,
+    language,
+    language === "si" || language === "ta",
+    onEnd,
+    onUnavailable,
+  );
 }

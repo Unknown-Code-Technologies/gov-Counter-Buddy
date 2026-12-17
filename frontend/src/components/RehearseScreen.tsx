@@ -119,6 +119,7 @@ export default function RehearseScreen() {
     null,
   );
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [audioNotice, setAudioNotice] = useState<string | null>(null);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
@@ -127,6 +128,7 @@ export default function RehearseScreen() {
   const htmlAudioUrlRef = useRef<string | null>(null);
   const turnAudioRef = useRef<Record<string, { base64: string; mime: string }>>({});
   const transcriptCountRef = useRef(0);
+  const playbackTokenRef = useRef(0);
 
   // Sync pack_id when arriving from Gazette Radar
   useEffect(() => {
@@ -138,6 +140,7 @@ export default function RehearseScreen() {
   }, [queryPackId, selectedPackId, setSelectedPackId]);
 
   const stopAllAudio = useCallback(() => {
+    playbackTokenRef.current += 1;
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -182,9 +185,14 @@ export default function RehearseScreen() {
         return;
       }
       stopAllAudio();
+      setAudioNotice(null);
+      const currentToken = playbackTokenRef.current;
 
       const speakWithBrowserTts = (requireNativeVoice = false) => {
         if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+          setAudioNotice(
+            "Voice playback is unavailable on this browser right now. You can read the full text below.",
+          );
           setSpeakingId(null);
           return;
         }
@@ -202,6 +210,9 @@ export default function RehearseScreen() {
         );
         // Never let an English system voice mangle Sinhala/Tamil when no native voice exists
         if (requireNativeVoice && (language === "si" || language === "ta") && !matchedVoice) {
+          setAudioNotice(
+            "Neural Sinhala/Tamil audio is unavailable offline and this device has no local native voice installed.",
+          );
           setSpeakingId(null);
           return;
         }
@@ -244,7 +255,11 @@ export default function RehearseScreen() {
             stopAllAudio();
             // On autoplay block, keep neural MP3 cached for manual tap rather than
             // falling back to a mismatched browser voice.
-            if (!isAutoplayBlocked) {
+            if (isAutoplayBlocked) {
+              setAudioNotice(
+                "Browser paused auto-play — tap the Listen button on the reply to play audio.",
+              );
+            } else {
               speakWithBrowserTts(true);
             }
           });
@@ -265,6 +280,7 @@ export default function RehearseScreen() {
         setSpeakingId(id);
         void fetchTtsAudio({ text, language, mode })
           .then((tts) => {
+            if (currentToken !== playbackTokenRef.current) return;
             if (tts.audio_base64 && tts.audio_mime_type) {
               turnAudioRef.current[id] = {
                 base64: tts.audio_base64,
@@ -275,11 +291,14 @@ export default function RehearseScreen() {
               speakWithBrowserTts(true);
             }
           })
-          .catch(() => speakWithBrowserTts(true));
+          .catch(() => {
+            if (currentToken !== playbackTokenRef.current) return;
+            speakWithBrowserTts(true);
+          });
         return;
       }
 
-      speakWithBrowserTts(false);
+      speakWithBrowserTts(language === "si" || language === "ta");
     },
     [isUsingMock, language, mode, speakingId, stopAllAudio],
   );
@@ -760,6 +779,15 @@ export default function RehearseScreen() {
             className="h-4 w-4 accent-emerald-800"
           />
         </label>
+
+        {audioNotice && (
+          <p
+            role="status"
+            className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900"
+          >
+            ℹ️ {audioNotice}
+          </p>
+        )}
       </section>
 
       {/* Conversation Transcript & Starter Chips */}
