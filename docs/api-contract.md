@@ -311,6 +311,29 @@ Returns the verified Service Pack JSON (Section 5.5 + Counter Pass `counter_step
 
 ---
 
+### 4.8 `POST /api/tts` — Owner: Sonal (Neural Speech Synthesis)
+
+Synthesizes natural Sinhala (`si-LK-SameeraNeural` / `ThiliniNeural`), Tamil (`ta-LK-KumarNeural` / `SaranyaNeural`), or English (`en-US-GuyNeural` / `JennyNeural`) MP3 audio strictly in memory via `edge-tts`, masking NICs and street addresses before synthesis. Returns `audio_base64: null` if TTS is unavailable so the frontend cleanly falls back to browser `speechSynthesis`.
+
+- **Request (`application/json`):**
+```json
+{
+  "text": "ආයුබෝවන්, පෝරමය අත්සන් කරන්න.",
+  "language": "si",
+  "mode": "coach"
+}
+```
+
+**Mock Response (`200 OK`):**
+```json
+{
+  "audio_base64": "<base64-encoded-mp3-or-null>",
+  "audio_mime_type": "audio/mpeg"
+}
+```
+
+---
+
 ## 5. Fri 4 Dec Sign-Off Checklist
 
 - [x] **Shared error response shape:** `{"error": {"code": "...", "message": "..."}}` locked.

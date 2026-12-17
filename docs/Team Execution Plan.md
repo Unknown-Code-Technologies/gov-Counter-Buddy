@@ -90,7 +90,7 @@ Ongoing: run the daily standup and read Kaveen's test log each evening.
 - [x] Sun 6 Dec, 6 PM: privacy masking in logs and previews (a test shows a masked NIC in the log)
 - [x] Mon 7 Dec, 3 PM: evaluation runner script (run\_eval.py prints the catch rate)
 - [x] Tue 8 Dec, 3 PM: fix the top bugs *(fixed `BUG-004` 503/429 retry backoff in `gemini_client.py`/`scan.py`/`rehearse.py` and `BUG-005` LAN CORS in `main.py`; `tests/test_core.py` 14/14 passing in `2168c93`)*
-- [ ] Thu 10 Dec, 12 PM: repo check: public, no secrets, no real personal data
+- [x] Thu 10 Dec, 12 PM: repo check: public, no secrets, no real personal data *(hygiene audit passed: `.env` untracked, 0 secrets/real PII, 17/17 backend tests passing, repo URLs aligned to `gov-Counter-Buddy`)*
 
 Ongoing: review every backend merge, and keep the push-to-talk fallback working at all times.
 

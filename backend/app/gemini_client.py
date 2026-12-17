@@ -28,7 +28,16 @@ if ENV_PATH.is_file():
     load_dotenv(ENV_PATH, override=False)
 
 RETRYABLE_HTTP_CODES = frozenset({429, 503})
-RETRYABLE_STATUS_TOKENS = ("503", "429", "unavailable", "resource_exhausted", "high demand")
+RETRYABLE_STATUS_TOKENS = (
+    "503",
+    "429",
+    "unavailable",
+    "resource_exhausted",
+    "high demand",
+    "timed out",
+    "timeout",
+    "temporarily unavailable",
+)
 
 
 class GeminiConfigError(RuntimeError):
@@ -74,7 +83,9 @@ def get_genai_client() -> genai.Client:
 
 
 def is_retryable_gemini_error(exc: Exception) -> bool:
-    """Return True for transient Gemini HTTP 503 UNAVAILABLE or 429 RESOURCE_EXHAUSTED errors."""
+    """Return True for transient Gemini HTTP 503/429 or transient network timeout errors."""
+    if isinstance(exc, (TimeoutError, ConnectionError)):
+        return True
     if isinstance(exc, genai_errors.APIError):
         code = getattr(exc, "code", None)
         if code in RETRYABLE_HTTP_CODES:

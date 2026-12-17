@@ -113,7 +113,7 @@ Most government-tech prototypes are generic FAQ chatbots that answer text questi
 
 ### Code repository
 ```text
-https://github.com/Unknown-Code-Technologies/gov-buddy
+https://github.com/Unknown-Code-Technologies/gov-Counter-Buddy
 ```
 
 ### Live link

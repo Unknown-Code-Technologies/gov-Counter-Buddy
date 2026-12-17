@@ -1,4 +1,4 @@
-# Counter Buddy (`gov-buddy`)
+# Counter Buddy (`gov-Counter-Buddy`)
 
 **Counter Buddy** is a voice-first pocket Aiya/Akka in **Sinhala, Tamil, and English** that prepares Sri Lankan citizens before they stand in a government counter queue—rehearsing the real counter conversation, cross-checking their documents at home, decoding official letters, and matching them to Government Gazette opportunities.
 

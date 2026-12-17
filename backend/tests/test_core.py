@@ -312,3 +312,32 @@ def test_ws_rehearse_graceful_fallback_error_when_live_model_unset(monkeypatch) 
         assert msg["type"] == "error"
         assert msg["code"] == "AI_PROVIDER_ERROR"
         assert "rehearse/turn" in msg["message"]
+
+
+def test_gemini_retry_handles_transient_timeout(monkeypatch) -> None:
+    from app.gemini_client import generate_content_with_retry
+
+    sleeps: list[float] = []
+    monkeypatch.setattr("app.gemini_client.time.sleep", lambda s: sleeps.append(s))
+    attempts = {"count": 0}
+
+    class _FakeModels:
+        def generate_content(self, **_kwargs):
+            attempts["count"] += 1
+            if attempts["count"] == 1:
+                raise TimeoutError("upstream read timed out")
+            return {"ok": True}
+
+    class _FakeClient:
+        models = _FakeModels()
+
+    result = generate_content_with_retry(
+        _FakeClient(),  # type: ignore[arg-type]
+        model="gemini-3.1-flash-lite",
+        contents="test",
+        max_retries=2,
+        base_delay_s=0.5,
+    )
+    assert result == {"ok": True}
+    assert attempts["count"] == 2
+    assert sleeps == [0.5]

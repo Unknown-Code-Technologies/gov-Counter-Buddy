@@ -137,6 +137,20 @@ export default function RehearseScreen() {
         void audio.play().catch(() => setSpeakingId(null));
       };
 
+      const speakWithBrowserTts = () => {
+        if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+          setSpeakingId(null);
+          return;
+        }
+        const utterance = new SpeechSynthesisUtterance(text);
+        const langOpt = LANGUAGE_OPTIONS.find((opt) => opt.code === language);
+        utterance.lang = langOpt?.speechLang || "en-US";
+        utterance.onend = () => setSpeakingId(null);
+        utterance.onerror = () => setSpeakingId(null);
+        setSpeakingId(id);
+        window.speechSynthesis.speak(utterance);
+      };
+
       const cached = turnAudioRef.current[id];
       const effectiveB64 = audioBase64 || cached?.base64;
       const effectiveMime = mime || cached?.mime;
@@ -156,23 +170,14 @@ export default function RehearseScreen() {
               };
               playDataUri(tts.audio_base64, tts.audio_mime_type);
             } else {
-              setSpeakingId(null);
+              speakWithBrowserTts();
             }
           })
-          .catch(() => setSpeakingId(null));
+          .catch(() => speakWithBrowserTts());
         return;
       }
 
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-        return;
-      }
-      const utterance = new SpeechSynthesisUtterance(text);
-      const langOpt = LANGUAGE_OPTIONS.find((opt) => opt.code === language);
-      utterance.lang = langOpt?.speechLang || "en-US";
-      utterance.onend = () => setSpeakingId(null);
-      utterance.onerror = () => setSpeakingId(null);
-      setSpeakingId(id);
-      window.speechSynthesis.speak(utterance);
+      speakWithBrowserTts();
     },
     [isUsingMock, language, mode, speakingId, stopAllAudio],
   );
