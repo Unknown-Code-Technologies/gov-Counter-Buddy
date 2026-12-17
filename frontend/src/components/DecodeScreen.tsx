@@ -19,6 +19,7 @@ import { getMockDecodeResponse } from "@/lib/mocks";
 import { maskSensitiveText } from "@/lib/privacy";
 import { playSpeech, stopGlobalSpeech } from "@/lib/tts";
 import type { DecodeResponse } from "@/lib/types";
+import { ResultCardSkeleton } from "./Skeleton";
 
 interface SelectedLetter {
   file: File;
@@ -346,7 +347,8 @@ export default function DecodeScreen() {
       </section>
 
       {/* 3-Point Action Card Result */}
-      {result && (
+      {isDecoding && <ResultCardSkeleton label={t.decode.decoding} />}
+      {!isDecoding && result && (
         <section
           aria-live="polite"
           className="space-y-3.5 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs"

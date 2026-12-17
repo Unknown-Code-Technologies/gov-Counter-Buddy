@@ -20,6 +20,7 @@ import { saveLastScanReminder } from "@/lib/offlineStorage";
 import { maskSensitiveText } from "@/lib/privacy";
 import { playSpeech, stopGlobalSpeech } from "@/lib/tts";
 import type { ScanResponse } from "@/lib/types";
+import { ResultCardSkeleton } from "./Skeleton";
 
 const MIN_PHOTOS = 2;
 const MAX_PHOTOS = 4;
@@ -433,7 +434,8 @@ export default function ScanScreen() {
       </section>
 
       {/* Scan Result Section */}
-      {result && (
+      {isScanning && <ResultCardSkeleton label={t.scan.scanning} />}
+      {!isScanning && result && (
         <section
           aria-live="polite"
           className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs"

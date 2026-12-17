@@ -33,8 +33,11 @@ export const metadata: Metadata = {
     "Voice-first pocket guide and offline Counter Pass checklist for Sri Lankan government counters in Sinhala, Tamil, and English.",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: "/icon.svg",
-    apple: "/icon.svg",
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
   },
   appleWebApp: {
     capable: true,
@@ -46,7 +49,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#065f46",
+  viewportFit: "cover",
+  themeColor: "#064e3b",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -55,6 +59,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${notoSans.variable} ${notoSinhala.variable} ${notoTamil.variable} h-full antialiased`}
     >
+      <head>
+        <link rel="preload" as="image" href="/logo.png" fetchPriority="high" />
+      </head>
       <body className="min-h-full bg-stone-50 text-slate-900">
         <AppProvider>
           <ServiceWorkerRegistrar />

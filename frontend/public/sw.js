@@ -5,9 +5,9 @@
  * Privacy rule: NEVER caches non-GET requests (user photos and audio stay strictly in memory).
  */
 
-const SHELL_CACHE = "counter-buddy-shell-v2";
-const ASSET_CACHE = "counter-buddy-assets-v2";
-const PACK_CACHE = "counter-buddy-packs-v2";
+const SHELL_CACHE = "counter-buddy-shell-v3";
+const ASSET_CACHE = "counter-buddy-assets-v3";
+const PACK_CACHE = "counter-buddy-packs-v3";
 
 const PRECACHE_ROUTES = [
   "/",
@@ -17,7 +17,10 @@ const PRECACHE_ROUTES = [
   "/decode",
   "/gazette",
   "/manifest.webmanifest",
-  "/icon.svg",
+  "/logo.png",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/apple-touch-icon.png",
 ];
 
 const NEXT_STATIC_URL_RE = /(?:src|href)="(\/_next\/static\/[^"<>]+)"/g;

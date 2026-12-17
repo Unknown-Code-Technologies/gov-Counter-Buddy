@@ -12,6 +12,7 @@ export const LANGUAGE_OPTIONS: {
 
 export interface UiStrings {
   appName: string;
+  appSubtitle: string;
   tagline: string;
   liveBadge: string;
   mockBadge: string;
@@ -164,6 +165,9 @@ export interface UiStrings {
     openPassChecklistBtn: string;
   };
   rehearse: {
+    audioUnavailable: string;
+    audioOfflineNoVoice: string;
+    audioAutoplayPaused: string;
     title: string;
     subtitle: string;
     backHome: string;
@@ -220,6 +224,7 @@ export interface UiStrings {
 export const UI_COPY: Record<Language, UiStrings> = {
   en: {
     appName: "Counter Buddy",
+    appSubtitle: "Sri Lanka Counter Coach",
     tagline: "Your pocket Aiya / Akka for Sri Lankan government counters",
     liveBadge: "Live API",
     mockBadge: "Mock Mode",
@@ -419,6 +424,12 @@ export const UI_COPY: Record<Language, UiStrings> = {
       openPassChecklistBtn: "View Application Checklist (Offline)",
     },
     rehearse: {
+      audioUnavailable:
+        "Voice playback is unavailable on this browser right now. You can read the full text below.",
+      audioOfflineNoVoice:
+        "Neural Sinhala/Tamil audio is unavailable offline and this device has no local native voice installed.",
+      audioAutoplayPaused:
+        "Browser paused auto-play — tap the Listen button on the reply to play audio.",
       title: "Rehearse the Counter",
       subtitle:
         "Practice by voice or text with a strict counter clerk and switch to your friendly pocket coach whenever you get stuck.",
@@ -485,6 +496,7 @@ export const UI_COPY: Record<Language, UiStrings> = {
   },
   si: {
     appName: "කවුන්ටර් බඩී",
+    appSubtitle: "ශ්‍රී ලංකා කවුන්ටර සහායක",
     tagline: "රජයේ කවුන්ටරයට යන්න කලින් සූදානම් වෙන්න ඔබේ සාක්කු සහායකයා",
     liveBadge: "සජීවී API",
     mockBadge: "ආදර්ශ දත්ත",
@@ -684,6 +696,12 @@ export const UI_COPY: Record<Language, UiStrings> = {
       openPassChecklistBtn: "අයදුම්පත් ලේඛන ලැයිස්තුව (ඕෆ්ලයින්)",
     },
     rehearse: {
+      audioUnavailable:
+        "මෙම බ්‍රව්සරයේ හඬ වාදනය දැනට ලබා ගත නොහැක. පහතින් සම්පූර්ණ පෙළ කියවන්න.",
+      audioOfflineNoVoice:
+        "නොබැඳිව (offline) සිංහල/දෙමළ හඬ ලබා ගත නොහැකි අතර මෙම උපාංගයේ දේශීය හඬ ස්ථාපනය කර නැත.",
+      audioAutoplayPaused:
+        "බ්‍රව්සරය ස්වයංක්‍රීය හඬ නතර කළේය — හඬ ඇසීමට පිළිතුරේ අසන්න බොත්තම ඔබන්න.",
       title: "කවුන්ටරය පුහුණු වෙන්න",
       subtitle:
         "කවුන්ටර් නිලධාරියාගේ ප්‍රශ්නවලට හඬින් හෝ ලියා පිළිතුරු දී පුහුණු වෙන්න; ගැටලුවක් ආවොත් පුහුණුකරු (Coach) වෙත මාරු වෙන්න.",
@@ -750,6 +768,7 @@ export const UI_COPY: Record<Language, UiStrings> = {
   },
   ta: {
     appName: "கவுண்டர் படி",
+    appSubtitle: "இலங்கை கவுண்டர் உதவியாளர்",
     tagline: "இலங்கை அரச கவுண்டர்களுக்குச் செல்லும் முன் உதவும் உங்கள் வழிகாட்டி",
     liveBadge: "நேரடி API",
     mockBadge: "மாதிரி தரவு",
@@ -949,6 +968,12 @@ export const UI_COPY: Record<Language, UiStrings> = {
       openPassChecklistBtn: "விண்ணப்ப ஆவணப் பட்டியல் (ஆஃப்லைன்)",
     },
     rehearse: {
+      audioUnavailable:
+        "இந்த உலாவியில் குரல் இயக்கம் தற்போது கிடைக்கவில்லை. கீழே முழு உரையைப் படிக்கவும்.",
+      audioOfflineNoVoice:
+        "ஆஃப்லைனில் சிங்களம்/தமிழ் குரல் கிடைக்கவில்லை; இந்த சாதனத்தில் உள்ளூர் குரலும் இல்லை.",
+      audioAutoplayPaused:
+        "உலாவி தானியங்கி ஒலியை நிறுத்தியது — கேட்க பதிலில் உள்ள கேளுங்கள் பொத்தானைத் தட்டவும்.",
       title: "கவுண்டர் பயிற்சி",
       subtitle:
         "கண்டிப்பான கவுண்டர் அதிகாரியுடன் குரல் அல்லது எழுத்து மூலம் பயிற்சி செய்யுங்கள்; உதவி தேவைப்பட்டால் பயிற்சியாளருக்கு மாறுங்கள்.",

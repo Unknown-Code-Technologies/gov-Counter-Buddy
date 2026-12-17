@@ -130,13 +130,17 @@ export default function RehearseScreen() {
   const turnAudioRef = useRef<Record<string, { base64: string; mime: string }>>({});
   const transcriptCountRef = useRef(0);
   const playbackTokenRef = useRef(0);
+  const syncedQueryPackRef = useRef<string | null>(null);
 
-  // Sync pack_id when arriving from Gazette Radar
+  // Sync pack_id once when arriving from Gazette Radar without locking the dropdown
   useEffect(() => {
-    if (queryPackId && queryPackId !== selectedPackId) {
-      queueMicrotask(() => {
-        setSelectedPackId(queryPackId);
-      });
+    if (queryPackId && syncedQueryPackRef.current !== queryPackId) {
+      syncedQueryPackRef.current = queryPackId;
+      if (queryPackId !== selectedPackId) {
+        queueMicrotask(() => {
+          setSelectedPackId(queryPackId);
+        });
+      }
     }
   }, [queryPackId, selectedPackId, setSelectedPackId]);
 
@@ -192,9 +196,7 @@ export default function RehearseScreen() {
 
       const speakWithBrowserTts = (requireNativeVoice = false) => {
         if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-          setAudioNotice(
-            "Voice playback is unavailable on this browser right now. You can read the full text below.",
-          );
+          setAudioNotice(t.rehearse.audioUnavailable);
           setSpeakingId(null);
           return;
         }
@@ -212,9 +214,7 @@ export default function RehearseScreen() {
         );
         // Never let an English system voice mangle Sinhala/Tamil when no native voice exists
         if (requireNativeVoice && (language === "si" || language === "ta") && !matchedVoice) {
-          setAudioNotice(
-            "Neural Sinhala/Tamil audio is unavailable offline and this device has no local native voice installed.",
-          );
+          setAudioNotice(t.rehearse.audioOfflineNoVoice);
           setSpeakingId(null);
           return;
         }
@@ -262,9 +262,7 @@ export default function RehearseScreen() {
             // On autoplay block, keep neural MP3 cached for manual tap rather than
             // falling back to a mismatched browser voice.
             if (isAutoplayBlocked) {
-              setAudioNotice(
-                "Browser paused auto-play — tap the Listen button on the reply to play audio.",
-              );
+              setAudioNotice(t.rehearse.audioAutoplayPaused);
             } else {
               speakWithBrowserTts(true);
             }
@@ -307,7 +305,16 @@ export default function RehearseScreen() {
 
       speakWithBrowserTts(language === "si" || language === "ta");
     },
-    [isUsingMock, language, mode, speakingId, stopAllAudio],
+    [
+      isUsingMock,
+      language,
+      mode,
+      speakingId,
+      stopAllAudio,
+      t.rehearse.audioAutoplayPaused,
+      t.rehearse.audioOfflineNoVoice,
+      t.rehearse.audioUnavailable,
+    ],
   );
 
   const appendTurnResult = useCallback(
@@ -367,7 +374,7 @@ export default function RehearseScreen() {
       setApiError(null);
       setLastPendingText(rawText || "[Voice message]");
 
-      const effectivePackId = queryPackId || selectedPackId;
+      const effectivePackId = selectedPackId;
       const shouldMock = options.forceMock || isUsingMock;
 
       if (shouldMock) {
@@ -433,7 +440,6 @@ export default function RehearseScreen() {
       isUsingMock,
       language,
       mode,
-      queryPackId,
       selectedPackId,
       sessionId,
       stopAllAudio,

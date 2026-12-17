@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useApp } from "@/context/AppContext";
 import { LANGUAGE_OPTIONS, UI_COPY } from "@/lib/i18n";
+import LanguageGate from "./LanguageGate";
+import { PageSkeleton } from "./Skeleton";
+
+const SPLASH_KEY = "counter_buddy_splash_shown";
 
 function HomeIcon({ active }: { active: boolean }) {
   return (
@@ -90,6 +94,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const {
     language,
     setLanguage,
+    isHydrated,
+    hasChosenLanguage,
     backendStatus,
     forceMockMode,
     setForceMockMode,
@@ -97,6 +103,72 @@ export default function AppShell({ children }: { children: ReactNode }) {
   } = useApp();
 
   const t = UI_COPY[language];
+  const [splashState, setSplashState] = useState<"visible" | "fading" | "hidden">("visible");
+  const [splashProgress, setSplashProgress] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem(SPLASH_KEY)) {
+        queueMicrotask(() => setSplashState("hidden"));
+        return;
+      }
+      window.sessionStorage.setItem(SPLASH_KEY, "1");
+    } catch {
+      // Ignore storage errors in private browsing
+    }
+    const raf = window.requestAnimationFrame(() => setSplashProgress(true));
+    const fadeTimer = window.setTimeout(() => setSplashState("fading"), 1100);
+    const hideTimer = window.setTimeout(() => setSplashState("hidden"), 1700);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, []);
+
+  const splashOverlay =
+    splashState !== "hidden" ? (
+      <div
+        className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#064e3b] px-6 text-white transition-all duration-600 ease-out ${
+          splashState === "fading"
+            ? "pointer-events-none scale-[1.03] opacity-0"
+            : "scale-100 opacity-100"
+        }`}
+        role="status"
+        aria-label="Loading Counter Buddy"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/logo.png"
+          alt="Counter Buddy"
+          width={96}
+          height={96}
+          className="h-24 w-24 rounded-3xl shadow-lg"
+        />
+        <p className="mt-4 text-xl font-extrabold tracking-tight">
+          Counter Buddy
+        </p>
+        <p className="mt-1 text-xs font-medium text-emerald-100/85">
+          ආයුබෝවන් · வணக்கம் · Welcome
+        </p>
+        <div className="mt-6 h-1 w-28 overflow-hidden rounded-full bg-emerald-950/60">
+          <div
+            className={`h-full rounded-full bg-amber-400 transition-all duration-1000 ease-out ${
+              splashProgress ? "w-full" : "w-1/6"
+            }`}
+          />
+        </div>
+      </div>
+    ) : null;
+
+  if (isHydrated && !hasChosenLanguage) {
+    return (
+      <>
+        {splashOverlay}
+        <LanguageGate />
+      </>
+    );
+  }
 
   const navItems = [
     { href: "/", label: t.nav.home, icon: HomeIcon },
@@ -107,20 +179,26 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-stone-50 text-slate-900">
+      {splashOverlay}
       {/* Sticky Top Header with Brand + Trilingual Toggle */}
       <header className="sticky top-0 z-30 border-b border-emerald-950/10 bg-emerald-900 text-white shadow-sm">
         <div className="mx-auto w-full max-w-md px-4 pb-3 pt-3.5">
           <div className="flex items-center justify-between gap-2">
             <Link href="/" className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400 text-sm font-extrabold text-emerald-950 shadow-xs">
-                CB
-              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo.png"
+                alt="Counter Buddy"
+                width={36}
+                height={36}
+                className="h-9 w-9 rounded-xl shadow-xs ring-1 ring-white/15"
+              />
               <div>
                 <p className="text-base font-bold leading-tight tracking-tight">
                   {t.appName}
                 </p>
                 <p className="text-[11px] leading-tight text-emerald-100/90">
-                  Sri Lanka Counter Coach
+                  {t.appSubtitle}
                 </p>
               </div>
             </Link>
@@ -187,7 +265,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main Mobile-First Content Area */}
       <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 pb-28 pt-5">
-        {children}
+        {!isHydrated ? <PageSkeleton /> : children}
 
         {/* Responsible AI Footer */}
         <footer className="mt-2 rounded-2xl border border-stone-200 bg-white/80 p-3.5 text-center text-xs leading-relaxed text-slate-600">
@@ -198,7 +276,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       {/* Fixed Bottom Mobile Navigation Bar */}
       <nav
         aria-label="Primary navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-white/95 backdrop-blur"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
       >
         <div className="mx-auto grid w-full max-w-md grid-cols-4 gap-1 px-2 py-2">
           {navItems.map((item) => {
@@ -212,6 +290,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                 key={item.href}
                 href={item.href}
                 prefetch={true}
+                aria-current={active ? "page" : undefined}
                 className={`flex min-h-14 touch-manipulation select-none flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-xs font-semibold transition ${
                   active
                     ? "bg-emerald-50 text-emerald-900"

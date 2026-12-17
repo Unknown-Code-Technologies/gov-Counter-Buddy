@@ -10,6 +10,7 @@ import { getMockGazetteResponse } from "@/lib/mocks";
 import { maskSensitiveText } from "@/lib/privacy";
 import { playSpeech, stopGlobalSpeech } from "@/lib/tts";
 import type { GazetteMatchItem, GazetteMatchResponse } from "@/lib/types";
+import { ResultCardSkeleton } from "./Skeleton";
 
 export default function GazetteScreen() {
   const router = useRouter();
@@ -298,7 +299,8 @@ export default function GazetteScreen() {
       </section>
 
       {/* Gazette Match Results */}
-      {result && (
+      {isMatching && <ResultCardSkeleton label={t.gazette.matching} />}
+      {!isMatching && result && (
         <section
           aria-live="polite"
           className="space-y-3.5 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs"

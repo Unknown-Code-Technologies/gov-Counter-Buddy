@@ -35,6 +35,8 @@ export type SwCacheState = "pending" | "ready" | "insecure_origin" | "unsupporte
 interface AppContextValue {
   language: Language;
   setLanguage: (lang: Language) => void;
+  isHydrated: boolean;
+  hasChosenLanguage: boolean;
   selectedPackId: string;
   setSelectedPackId: (id: string) => void;
   packs: ServicePackSummary[];
@@ -55,6 +57,8 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>("en");
+  const [isHydrated, setIsHydrated] = useState<boolean>(false);
+  const [hasChosenLanguage, setHasChosenLanguage] = useState<boolean>(true);
   const [selectedPackId, setSelectedPackIdState] = useState<string>(
     "dmt-vehicle-transfer",
   );
@@ -76,6 +80,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setLanguage = useCallback((lang: Language) => {
     userToggledLangRef.current = true;
     setLanguageState(lang);
+    setHasChosenLanguage(true);
     try {
       window.localStorage.setItem(LANG_STORAGE_KEY, lang);
     } catch {
@@ -112,21 +117,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
       savedPack = null;
     }
 
-    // Seed offline pack cache immediately so bundled packs are always stored locally
-    saveCachedPack(MOCK_DMT_PACK);
-    saveCachedPack(getMockPackById("gazette-job-application"));
+    // Seed offline pack cache only if not already cached, so reloads in Airplane Mode
+    // never overwrite a freshly synced backend Service Pack.
+    if (!loadCachedPack(MOCK_DMT_PACK.id).pack) {
+      saveCachedPack(MOCK_DMT_PACK);
+    }
+    if (!loadCachedPack("gazette-job-application").pack) {
+      saveCachedPack(getMockPackById("gazette-job-application"));
+    }
 
     const initialOnline =
       typeof navigator !== "undefined" ? navigator.onLine : true;
 
     queueMicrotask(() => {
       setIsBrowserOnline(initialOnline);
-      if (
-        !userToggledLangRef.current &&
-        (savedLang === "en" || savedLang === "si" || savedLang === "ta")
-      ) {
-        setLanguageState(savedLang);
-        document.documentElement.lang = savedLang;
+      const hasValidSavedLang =
+        savedLang === "en" || savedLang === "si" || savedLang === "ta";
+      if (!userToggledLangRef.current && hasValidSavedLang) {
+        setLanguageState(savedLang as Language);
+        document.documentElement.lang = savedLang as Language;
+        setHasChosenLanguage(true);
+      } else if (!userToggledLangRef.current) {
+        setHasChosenLanguage(false);
       }
       if (!userToggledPackRef.current && savedPack) {
         setSelectedPackIdState(savedPack);
@@ -134,6 +146,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setActivePack(cached.pack ?? getMockPackById(savedPack));
         setPackSyncedAt(cached.syncedAt);
       }
+      setIsHydrated(true);
     });
 
     const handleOnline = () => setIsBrowserOnline(true);
@@ -237,6 +250,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       value={{
         language,
         setLanguage,
+        isHydrated,
+        hasChosenLanguage,
         selectedPackId,
         setSelectedPackId,
         packs,
