@@ -20,6 +20,14 @@ export const MOCK_PACK_SUMMARIES: ServicePackSummary[] = [
     },
   },
   {
+    id: "ds-business-registration",
+    titles: {
+      en: "Business Registration — Sole Proprietorship (Divisional Secretariat)",
+      si: "ව්‍යාපාර නාම ලියාපදිංචිය — තනි පුද්ගල (ප්‍රාදේශීය ලේකම් කාර්යාලය)",
+      ta: "வணிகப் பெயர் பதிவு — தனிநபர் உரிமையாளர் (பிரதேச செயலகம்)",
+    },
+  },
+  {
     id: "gazette-job-application",
     titles: {
       en: "Government Gazette Job Application",
@@ -218,9 +226,106 @@ export const MOCK_GAZETTE_PACK: ServicePack = {
   counter_number: null,
 };
 
+export const MOCK_BR_PACK: ServicePack = {
+  id: "ds-business-registration",
+  titles: {
+    en: "Business Registration — Sole Proprietorship (Divisional Secretariat)",
+    si: "ව්‍යාපාර නාම ලියාපදිංචිය — තනි පුද්ගල (ප්‍රාදේශීය ලේකම් කාර්යාලය)",
+    ta: "வணிகப் பெயர் பதிவு — தனிநபர் உரிமையாளர் (பிரதேச செயலகம்)",
+  },
+  source_url: "https://www.moha.gov.lk",
+  last_verified: "2026-12-18",
+  required_documents: [
+    {
+      id: "br_application_form",
+      name: "Application for Registration of a Business Name (Sole Proprietorship Form from Divisional Secretariat)",
+      checks: ["signed", "name_match", "nic_match", "legible"],
+      notes:
+        "Fill clearly without alterations; ensure the proposed business name, nature of business, and business address are complete.",
+    },
+    {
+      id: "gn_report",
+      name: "Grama Niladhari (GN) Report & Recommendation for the Business Location",
+      checks: ["attested_gn_or_jp", "signed", "name_match", "legible"],
+      notes:
+        "Must carry the Grama Niladhari's signature, official seal, and confirmation of the business address.",
+    },
+    {
+      id: "owner_nic",
+      name: "National Identity Card (NIC) of Proprietor (Original & Clear Photocopy)",
+      checks: ["original_present", "name_match", "nic_match", "legible"],
+    },
+    {
+      id: "premises_proof",
+      name: "Proof of Business Premises Ownership (Deed Copy) or Lease / Consent Letter from Property Owner",
+      checks: ["signed", "legible"],
+      notes:
+        "If the premises are rented or belong to a family member, bring a signed consent letter or valid lease agreement plus a copy of the owner's NIC.",
+    },
+    {
+      id: "local_authority_approval",
+      name: "Local Authority / Trade Licence or Environmental Clearance (if applicable to your business type)",
+      checks: ["legible"],
+      optional: true,
+      notes:
+        "Required for regulated trades (e.g., food handling, workshops, pharmacies). Confirm with your Divisional Secretariat.",
+    },
+  ],
+  counter_steps: [
+    "Obtain the Sole Proprietorship Business Name Registration application form from your area Divisional Secretariat (DS) office or Provincial Business Registrar.",
+    "Fill out the application neatly and verify that your full name, NIC number, and business address match your NIC and premises documents.",
+    "Visit your area Grama Niladhari (GN) with the filled form, NIC, and premises proof to obtain the signed and sealed GN Report.",
+    "Submit the complete file (application, GN report, NIC original + copy, and premises proof/consent letter) at the Business Registration counter of your Divisional Secretariat.",
+    "Pay the prescribed Provincial Council registration fee at the shroff counter and keep the official payment receipt to collect your Business Registration (BR) Certificate.",
+  ],
+  key_phrases: {
+    en: [
+      "Good morning, I am here to register a new sole proprietorship business name.",
+      "I have my filled application form, Grama Niladhari report, NIC copy, and premises proof ready.",
+      "Could you please confirm the exact registration fee and which counter handles Business Registration?",
+    ],
+    si: [
+      "ආයුබෝවන්, මම අලුත් තනි පුද්ගල ව්‍යාපාර නාමයක් ලියාපදිංචි කරන්න ආවේ.",
+      "මගේ අයදුම්පත, ග්‍රාම නිලධාරී වාර්තාව, හැඳුනුම්පත් පිටපත සහ ස්ථාන ඔප්පුව ලෑස්තියි.",
+      "කරුණාකරලා ව්‍යාපාර ලියාපදිංචි ගාස්තුව කීයද සහ භාර දෙන කවුන්ටරය කොහෙද කියලා කියන්න පුළුවන්ද?",
+    ],
+    ta: [
+      "வணக்கம், புதிய தனிநபர் வணிகப் பெயரைப் பதிவு செய்ய வந்துள்ளேன்.",
+      "எனது விண்ணப்பம், கிராம சேவகர் அறிக்கை, அடையாள அட்டை நகல் மற்றும் இட ஆவணங்கள் தயாராக உள்ளன.",
+      "சரியான பதிவு கட்டணம் எவ்வளவு மற்றும் எந்த கவுண்டரில் சமர்ப்பிக்க வேண்டும் எனக் கூற முடியுமா?",
+    ],
+  },
+  common_rejection_reasons: [
+    "Application form is missing the proprietor's signature or has uncorrected alterations",
+    "Grama Niladhari (GN) report is missing the official GN seal or signature",
+    "Proprietor's name or NIC number does not match between the application form, GN report, and NIC copy",
+    "Missing signed consent letter or lease agreement when the business premises are not owned by the applicant",
+    "Blurry or illegible NIC photocopy or premises document",
+    "Proposed business name conflicts with an existing registered name or uses restricted words without approval",
+  ],
+  clerk_questions: [
+    "Is your Business Name Registration application completely filled and signed by you as the proprietor?",
+    "Do you have the signed and sealed Grama Niladhari (GN) report for the business location?",
+    "Does your full name and NIC number match exactly across the application form, GN report, and your NIC?",
+    "Are the business premises in your own name, or do you have a signed consent letter or lease agreement from the owner?",
+    "Does your business type require any special approval such as a Local Authority trade licence or PHI clearance?",
+  ],
+  coach_tips: [
+    "Get your Grama Niladhari (GN) report sealed first — without it, the Divisional Secretariat counter will not accept the file.",
+    "If you are running the business from a family member's or rented property, bring a short signed consent letter plus a copy of the property owner's NIC.",
+    "Check that your name spelling and NIC digits match identically across the application, GN report, and NIC copy.",
+    "Registration fees and counter numbers vary by Provincial Council — confirm the exact amount at the information counter before queuing at the shroff.",
+  ],
+  fee_note: null,
+  counter_number: null,
+};
+
 export function getMockPackById(packId: string): ServicePack {
   if (packId === "gazette-job-application") {
     return MOCK_GAZETTE_PACK;
+  }
+  if (packId === "ds-business-registration") {
+    return MOCK_BR_PACK;
   }
   return MOCK_DMT_PACK;
 }

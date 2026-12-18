@@ -125,6 +125,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!loadCachedPack("gazette-job-application").pack) {
       saveCachedPack(getMockPackById("gazette-job-application"));
     }
+    if (!loadCachedPack("ds-business-registration").pack) {
+      saveCachedPack(getMockPackById("ds-business-registration"));
+    }
 
     const initialOnline =
       typeof navigator !== "undefined" ? navigator.onLine : true;
